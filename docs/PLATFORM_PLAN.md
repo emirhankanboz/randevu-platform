@@ -1,6 +1,6 @@
 # Çok İşletmeli Randevu Platformu – Teknik Geliştirme Planı
 
-Durum: **Uygulandı** (Aşama 0–11 tamamlandı; testler yalnızca yerel Emulator'de çalışır, bu depo hiçbir canlı Firebase projesine bağlanmaz).
+Durum: **Uygulandı** (Aşama 0–12 tamamlandı; testler yalnızca yerel Emulator'de çalışır, bu depo hiçbir canlı Firebase projesine bağlanmaz).
 Teknoloji: Vanilla HTML/CSS/JS, Firebase Auth, Realtime Database (RTDB), Hosting. Yeni teknoloji eklenmez (tek istisna: yalnızca test için geliştirme bağımlılıkları, bkz. §7).
 
 ## 0. Verilmesi gereken iki karar
@@ -29,9 +29,9 @@ Rol bilgisi **veritabanında** tutulur ve kurallarda `root.child(...)` ile okunu
 | Müşteri | Giriş yapmış herhangi kullanıcı | Kendi profilini düzenler; onaylı işletmede randevu oluşturur; **yalnızca kendi** randevularını okur, iptal/erteler (politika süresi içinde). |
 | Çalışan | `businessMembers/{bid}/{uid}.role = "staff"` + `staffId` | Yalnızca kendi `staffId`'sine ait randevuları görür/iptal eder; kendi çalışma saatlerini ve izinlerini düzenler (işletme sahibi bu yetkiyi kapatabilir). Başka çalışanın verisini göremez. |
 | İşletme sahibi | `businessMembers/{bid}/{uid}.role = "owner"` | Yalnızca **kendi** `bid` altında: profil, çalışan, hizmet, fiyat, saatler, tüm randevular. `status` alanını değiştiremez. |
-| Platform yöneticisi | `platformAdmins/{uid} = true` (konsoldan elle eklenir) | İşletme başvurusunu onaylar/askıya alır/siler, tüm işletmeleri okur. Müşteri randevu içeriğini **okumaz** (gerekmedikçe en az yetki ilkesi). |
+| Platform yöneticisi | `platformAdmins/{uid} = true` (konsoldan elle eklenir) | İşletme başvurusunu onaylar/askıya alır, tüm işletmeleri okur. Müşteri randevu içeriğini **ne doğrudan ne dolaylı okuyabilir**: çalışan eşleştirmesi, işletme üyeliği, `userBusinesses` ve `slugs` kayıtlarında yalnızca **silebilir**, yeni kayıt yazamaz (en az yetki ilkesi; Aşama 12). |
 
-Önemli kural: Bir kullanıcının kendi rolünü yazma yetkisi yoktur. `businessMembers` içine owner'ı yalnızca işletmeyi *ilk oluşturan* kişi, işletme yaratılırken yazabilir; sonrasında sadece owner çalışan ekler.
+Önemli kural: Bir kullanıcının kendi rolünü yazma yetkisi yoktur (platform yöneticisi dahil). `businessMembers` içine owner'ı yalnızca işletmeyi *ilk oluşturan* kişi, işletme yaratılırken yazabilir; sonrasında sadece owner çalışan ekler.
 
 ## 3. Önerilen veritabanı yapısı
 
@@ -209,6 +209,7 @@ Her aşama sonunda: testler yeşil, kısa rapor, sizin onayınız; bir sonraki a
 | 9 Güvenlik sertleştirme (App Check hazırlığı, kota/kötüye kullanım, denetim testleri) | ✅ (228 test) |
 | 10 Son kalite kontrolü, yayın hazırlığı | ✅ (234 test) |
 | 11 Kullanıcı deneyimi ve görsel yenileme: rol bazlı menü, adım adım randevu sihirbazı, işletme başlangıç listesi, sade çalışma saatleri, Randevularım, güvenli iptal onayı, metin tutarlılığı, mor/lila tasarım sistemi (ikonlar satır içi SVG, harici font/görsel yok) | ✅ (288 test; kurallar ve veri modeli değişmedi) |
+| 12 Güvenlik denetimi düzeltmeleri, 1. tur: yönetici en az yetki, çalışan (30) / hizmet (50) üst sınırı, ayna tutarlılığı | ✅ (327 test: 290 mevcut + 37 yeni) |
 
 **Uygulamada plandan farklar / öğrenilenler**
 - Sayfalar tek `index.html` + hash router (SPA); çok sayfalı yapı yerine daha az tekrar.
@@ -245,3 +246,10 @@ Her aşama sonunda: testler yeşil, kısa rapor, sizin onayınız; bir sonraki a
 ### Aşama 9 – güvenlik sertleştirme
 Ayrıntılar ve açık riskler: [SECURITY.md](SECURITY.md). Özet: aktif randevu sınırı (`customerHolds`, işletme başına 3), işletme kaydı kotası (`businessQuota`, kullanıcı başına 3),
 sunucu saati ±10 dk `createdAt` kontrolü, değişmez `holdKey`, App Check (isteğe bağlı, varsayılan kapalı), istemci tarafı deneme sınırlayıcı, sızıntı tarayıcı testi, yetki yükseltme matrisi, rastgele eşzamanlı işlem testleri.
+
+### Aşama 12 – güvenlik denetimi düzeltmeleri (1. tur)
+Ayrıntı ve kalan riskler: [SECURITY.md](SECURITY.md) §7.
+- **Yönetici en az yetki:** `staffAccounts`, `businessMembers`, `userBusinesses`, `slugs` için yönetici yazması yalnızca silme (`null`). Yönetici kendini bir çalışanla eşleştirip müşteri randevularını okuyamaz; onay/askı, dizin, kota serbest bırakma ve referans tabloları aynen çalışır.
+- **Katalog sınırları:** işletme başına en çok **30 çalışan** (kalıcı, çalışanlar silinmez) ve **50 hizmet** (silinen hizmetin kimliği yeniden kullanılır). Kurallar çocuk sayamadığı için *yeni* kayıtlar sabit bir anahtar kümesini kullanır (`s1..s30`, `v1..v50`). Sayılar tek yerde: `public/js/limits.js` (`rules/build.js` bunu içe aktarır; değiştirince `node rules/build.js` ve testler). Eski `push()` kimlikli kayıtlar çalışmaya devam eder (düzenleme, gizleme, hizmet silme); yalnızca yeni kayıt açma sınırlıdır. Sahip ekranı sıradaki boş kimliği seçer ve sınır dolunca ekleme formunu gizleyip açıklama gösterir.
+- **Ayna tutarlılığı:** erteleme ve kapatma (iptal/tamamlama), müşteri aynasını (`customerAppointments`: tarih, saat, durum) **aynı güncellemede** randevuyla birlikte değiştirmek zorundadır; böylece bayat ayna ile "bitmiş" görünen aktif randevunun yuvasını devralıp 3'ten fazla aktif randevu almak mümkün değildir.
+- **Testler:** `tests/rules/phase11-*.test.js` (saldırı + regresyon) ve `tests/unit/limits.test.js`. `phase9-hardening` yetki matrisinde üç satır bilinçli olarak sıkılaştırıldı (yönetici artık `slugs`, `userBusinesses`, `staffAccounts` yazamaz).

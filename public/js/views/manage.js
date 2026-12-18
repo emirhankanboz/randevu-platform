@@ -5,6 +5,7 @@ import { go } from '../router.js';
 import { hoursTab } from './hours.js';
 import { appointmentsTab } from './appointments.js';
 import { icon } from '../icons.js';
+import { LIMITS, LIMIT_TEXT, nextFreeId } from '../limits.js';
 
 const TAB_ICON = { appointments: 'calendar', staff: 'users', services: 'scissors', settings: 'settings', hours: 'clock' };
 
@@ -57,7 +58,17 @@ export async function manageView(app, { bid, tab }) {
 
 const num = (v) => Number(String(v).replace(',', '.'));
 const money = (n) => new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', maximumFractionDigits: 2 }).format(n);
-const fail = (e) => { console.error(e); toast('İşlem kaydedilemedi. Bilgileri kontrol edin.'); };
+const fail = (e) => { console.error(e); toast(e && e.limit ? e.message : 'İşlem kaydedilemedi. Bilgileri kontrol edin.'); };
+
+// New staff / service records take the next free id from a small fixed set (that is how the database rules enforce the per-business
+// limit, see js/limits.js). If two devices pick the same id the rules refuse the overwrite (createdAt must not change): pick again.
+async function addRecord(parentPath, kind, rec) {
+    for (let attempt = 0; attempt < 3; attempt++) {
+        const id = nextFreeId(kind, Object.keys((await db.ref(parentPath).get()).val() || {}));
+        if (!id) { const e = new Error(LIMIT_TEXT[kind]()); e.limit = true; throw e; }
+        try { await db.ref(`${parentPath}/${id}`).set(rec); return id; } catch (err) { if (attempt === 2) throw err; }
+    }
+}
 
 async function loadCatalog(bid) {
     const [s, v] = await Promise.all([db.ref(`businesses/${bid}/staff`).get(), db.ref(`businesses/${bid}/services`).get()]);
@@ -84,7 +95,7 @@ async function staffTab(root, bid) {
         if (!name) return mount(msg, alertBox('error', 'Çalışan adı gerekli.'));
         const rec = { name, active: true, createdAt: ts() };
         if (title) rec.title = title;
-        try { await db.ref(`businesses/${bid}/staff`).push(rec); toast('Çalışan eklendi'); reload(); } catch (err) { fail(err); }
+        try { await addRecord(`businesses/${bid}/staff`, 'staff', rec); toast('Çalışan eklendi'); reload(); } catch (err) { fail(err); }
     } }, el('h2', { text: 'Çalışan ekle' }), msg,
         field('Ad soyad', 'name', { type: 'text', maxlength: 60, required: true }),
         field('Unvan (isteğe bağlı)', 'title', { type: 'text', maxlength: 60, placeholder: 'Örn: Usta berber' }),
@@ -92,7 +103,7 @@ async function staffTab(root, bid) {
 
     const rows = Object.entries(staff).sort((a, b) => (a[1].createdAt || 0) - (b[1].createdAt || 0)).map(([id, s]) => staffRow(bid, id, s, reload, pairing));
     mount(root,
-        rows.length ? [el('h2', { text: `Çalışanlar (${rows.length})` }), ...rows, foldedAdd('+ Çalışan ekle', addForm)] : [addForm, el('p', { class: 'muted', text: 'Henüz çalışan yok. Randevu alınabilmesi için en az bir çalışan ekleyin.' })],
+        rows.length ? [el('h2', { text: `Çalışanlar (${rows.length}/${LIMITS.staff})` }), ...rows, rows.length >= LIMITS.staff ? el('p', { class: 'hint', text: LIMIT_TEXT.staff() }) : foldedAdd('+ Çalışan ekle', addForm)] : [addForm, el('p', { class: 'muted', text: 'Henüz çalışan yok. Randevu alınabilmesi için en az bir çalışan ekleyin.' })],
         el('p', { class: 'hint', text: 'Çalışanlar silinmez, gizlenir; böylece geçmiş randevu kayıtları korunur. Gizli çalışandan randevu alınamaz.' }));
 }
 
@@ -149,7 +160,7 @@ async function servicesTab(root, bid) {
             const data = { name, description: description || null, price, durationMin, staffIds: Object.keys(staffIds).length ? staffIds : null, updatedAt: ts() };
             try {
                 if (id) await db.ref(`businesses/${bid}/services/${id}`).update(data);
-                else await db.ref(`businesses/${bid}/services`).push({ ...data, active: true, createdAt: ts() });
+                else await addRecord(`businesses/${bid}/services`, 'services', { ...data, active: true, createdAt: ts() });
                 toast(id ? 'Hizmet güncellendi' : 'Hizmet eklendi'); onDone();
             } catch (err) { fail(err); }
         } },
@@ -169,7 +180,7 @@ async function servicesTab(root, bid) {
     const addSlot = el('div');
     mount(addSlot, serviceForm(null, {}, reload));
     if (!entries.length) { mount(root, addSlot, el('h2', { text: 'Hizmetler (0)' }), list); return mount(list, el('p', { class: 'muted', text: 'Henüz hizmet yok. Randevu alınabilmesi için en az bir hizmet ekleyin.' })); }
-    mount(root, el('h2', { text: `Hizmetler (${entries.length})` }), list, foldedAdd('+ Hizmet ekle', addSlot));
+    mount(root, el('h2', { text: `Hizmetler (${entries.length}/${LIMITS.services})` }), list, entries.length >= LIMITS.services ? el('p', { class: 'hint', text: LIMIT_TEXT.services() }) : foldedAdd('+ Hizmet ekle', addSlot));
     mount(list, entries.map(([id, v]) => {
         const box = el('div');
         const show = () => mount(box, el('div', { class: 'card' },

@@ -5,6 +5,9 @@
 const signedIn = "auth != null";
 const verified = "auth != null && auth.token.email_verified === true";
 const isAdmin = "(auth != null && root.child('platformAdmins/' + auth.uid).val() === true)";
+// The platform admin may REMOVE identity-linking rows (cleanup) but never create or change them: otherwise an admin account could
+// pair itself with a staff member and read that member's customer appointments (see docs/SECURITY.md).
+const isAdminRemoval = "(auth != null && root.child('platformAdmins/' + auth.uid).val() === true && newData.val() === null)";
 const isOwnerOf = (bid) => `(auth != null && root.child('businessMembers/' + ${bid} + '/' + auth.uid + '/role').val() === 'owner')`;
 // NOTE: `root` is the database BEFORE the write; `newData.parent()...` is the state AFTER the write.
 // Pre-write state is used for authority (isAdmin/isOwnerOf: nobody can grant themselves a role in the
@@ -60,7 +63,8 @@ const dayShape = () => ({
     '$other': { '.validate': false }
 });
 
-module.exports = {
+// `keys` = { staffKeys, serviceKeys }: regex sources for the ids NEW staff / service records may use (see public/js/limits.js)
+module.exports = (keys) => ({
     '.read': false,
     '.write': false,
 
@@ -88,7 +92,7 @@ module.exports = {
     slugs: {
         '$slug': {
             '.read': true,
-            '.write': `${isAdmin} || (${verified} && !data.exists()` +
+            '.write': `${isAdminRemoval} || (${verified} && !data.exists()` +
                 ` && newData.isString()` +
                 ` && ${post(2, "'businesses/' + newData.val() + '/profile/slug'")}.val() === $slug` +
                 ` && ${post(2, "'businesses/' + newData.val() + '/profile/ownerUid'")}.val() === auth.uid)`,
@@ -116,7 +120,7 @@ module.exports = {
             '.read': `${isAdmin} || ${isOwnerOf('$bid')}`,
             '$uid': {
                 '.read': 'auth != null && auth.uid === $uid',
-                '.write': `${isAdmin}` +
+                '.write': `${isAdminRemoval}` +
                     // the owner manages members, but can never remove the owner row
                     ` || (${isOwnerOf('$bid')} && !(newData.val() === null && $uid === ${profileOwner('$bid')}))` +
                     // first owner row, written together with the new business
@@ -148,7 +152,7 @@ module.exports = {
             '.read': `${isAdmin} || ${isOwnerOf('$bid')}`,
             '$sid': {
                 '.read': 'auth != null && data.val() === auth.uid',
-                '.write': `${isAdmin} || (${isOwnerOf('$bid')} && newData.val() === null)` +
+                '.write': `${isAdminRemoval} || (${isOwnerOf('$bid')} && newData.val() === null)` +
                     // claim: the invited, verified account pairs itself and consumes the invitation in the same update
                     ` || (auth != null && !data.exists() && newData.val() === auth.uid && ${inviteFor('$bid', '$sid')}` +
                     ` && !${post(3, "'staffInvites/' + $bid + '/' + $sid")}.exists()` +
@@ -186,7 +190,7 @@ module.exports = {
         '$uid': {
             '.read': 'auth != null && auth.uid === $uid',
             '$bid': {
-                '.write': `${isAdmin}` +
+                '.write': `${isAdminRemoval}` +
                     ` || (newData.val() === null && auth != null && (auth.uid === $uid || ${isOwnerOf('$bid')}))` +
                     ` || (${verified} && auth.uid === $uid && !data.exists() && newData.val() === 'owner'` +
                     ` && ${post(3, "'businessMembers/' + $bid + '/' + $uid + '/role'")}.val() === 'owner')` +
@@ -209,7 +213,8 @@ module.exports = {
                 '.read': `${statusOf('$bid')} === 'approved' || ${isMemberOf('$bid')} || ${isAdmin}`,
                 '$staffId': {
                     // never deleted (appointment history keeps pointing at it): deactivate instead
-                    '.write': `${isOwnerOf('$bid')} && newData.exists()`,
+                    // new records must use one of the few allowed ids (= the per-business staff limit); existing records (any id) stay editable
+                    '.write': `${isOwnerOf('$bid')} && newData.exists() && (data.exists() || $staffId.matches(/${keys.staffKeys}/))`,
                     '.validate': "newData.hasChildren(['name', 'active', 'createdAt'])" +
                         " && (!data.exists() || newData.child('createdAt').val() === data.child('createdAt').val())",
                     name: { '.validate': str(1, 60) },
@@ -264,7 +269,8 @@ module.exports = {
             services: {
                 '.read': `${statusOf('$bid')} === 'approved' || ${isMemberOf('$bid')} || ${isAdmin}`,
                 '$svcId': {
-                    '.write': isOwnerOf('$bid'),
+                    // new records must use one of the allowed ids (= the per-business service limit); existing records stay editable/removable
+                    '.write': `${isOwnerOf('$bid')} && (data.exists() || $svcId.matches(/${keys.serviceKeys}/))`,
                     '.validate': "newData.hasChildren(['name', 'price', 'durationMin', 'active', 'createdAt'])" +
                         " && (!data.exists() || newData.child('createdAt').val() === data.child('createdAt').val())",
                     name: { '.validate': str(1, 80) },
@@ -321,4 +327,4 @@ module.exports = {
             '$other': { '.validate': false }
         }
     }
-};
+});

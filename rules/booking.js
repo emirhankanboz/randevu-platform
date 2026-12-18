@@ -106,16 +106,24 @@ module.exports = function booking(h) {
     // old lock of cell k (post-write value) -- used to prove that no stale lock is left behind
     const oldLock = (k) => R(`'slotLocks/' + $bid + '/' + $sid + '/' + ${dd('date')} + '/' + ${dd('cells/c' + k)}`);
 
+    // The customer's mirror (customerAppointments/{uid}/{aid}) must change in the SAME update as the appointment (post-write state).
+    // Otherwise a stale mirror could make an active appointment look "over" and let its anti-spam hold be taken over (phase 11).
+    const MIRROR = R(`'customerAppointments/' + ${dd('customerUid')} + '/' + $aid`);
+
     // closing: every lock of the appointment must be released together with a cancellation
     const closing = `(${nd('status')} === 'cancelled' || (${nd('status')} === 'completed' && ${bizActor}))` +
         ' && ' + [...same(IMMUTABLE), ...same(WHEN), ...sameCells].join(' && ') +
         ` && (${nd('status')} !== 'cancelled' || (${nd('cancelledBy')} === (auth.uid === ${dd('customerUid')} ? 'customer' : 'business')` +
         ' && ' + cells.map(k => `(${dd('cellCount')} <= ${k} || ${oldLock(k)}.val() !== $aid)`).join(' && ') + '))' +
+        // the mirror shows the new status in the same update
+        ` && ${MIRROR}.child('status').val() === ${nd('status')}` +
         // closing an appointment gives its anti-spam hold back, in the same update
         ` && ${R(`'customerHolds/' + ${dd('customerUid')} + '/' + $bid + '/' + ${dd('holdKey')}`)}.val() !== $aid`;
 
     // rescheduling: same customer/service/staff/price, a NEW valid time, new cells locked, old cells released
     const resched = `${nd('status')} === 'booked' && !newData.child('cancelledBy').exists()` +
+        // the mirror moves to the new time in the same update
+        ` && ${MIRROR}.child('date').val() === ${nd('date')} && ${MIRROR}.child('start').val() === ${nd('start')} && ${MIRROR}.child('status').val() === 'booked'` +
         ' && ' + same(IMMUTABLE).join(' && ') +
         ` && ${nd('rescheduleCount')} === (${dd('rescheduleCount')} == null ? 0 : ${dd('rescheduleCount')}) + 1` +
         ` && (${bizActor} || ${nd('rescheduleCount')} <= 3)` +                    // customers: at most 3 reschedules
