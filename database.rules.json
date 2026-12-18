@@ -1,0 +1,539 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "grid": {
+      ".read": true,
+      "$key": {
+        ".write": "(auth != null && root.child('platformAdmins/' + auth.uid).val() === true)",
+        ".validate": "$key.matches(/^(([01][0-9]|2[0-3])[0-5][0-9]|2400)$/) && newData.hasChildren(['min', 'label'])",
+        "min": {
+          ".validate": "newData.isNumber()"
+        },
+        "label": {
+          ".validate": "newData.isString()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "calendar": {
+      ".read": true,
+      "$date": {
+        ".write": "(auth != null && root.child('platformAdmins/' + auth.uid).val() === true)",
+        ".validate": "$date.matches(/^20[0-9]{2}(0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])$/) && newData.hasChildren(['wd', 'day'])",
+        "wd": {
+          ".validate": "newData.isString() && newData.val().matches(/^[0-6]$/)"
+        },
+        "day": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "slotLocks": {
+      "$bid": {
+        "$sid": {
+          "$date": {
+            ".read": "root.child('businessStatus/' + $bid).val() === 'approved' || (auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() === 'owner') || (auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() === 'staff' && root.child('businessMembers/' + $bid + '/' + auth.uid + '/staffId').val() === $sid)",
+            "$hhmm": {
+              ".write": "(!data.exists() && newData.isString() && ((auth != null && auth.token.email_verified === true && newData.parent().parent().parent().parent().parent().child('appointments/' + $bid + '/' + $sid + '/' + newData.val()).child('customerUid').val() === auth.uid) || ((auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() === 'owner') || (auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() === 'staff' && root.child('businessMembers/' + $bid + '/' + auth.uid + '/staffId').val() === $sid))) && newData.parent().parent().parent().parent().parent().child('appointments/' + $bid + '/' + $sid + '/' + newData.val()).child('status').val() === 'booked' && newData.parent().parent().parent().parent().parent().child('appointments/' + $bid + '/' + $sid + '/' + newData.val()).child('date').val() === $date && (newData.parent().parent().parent().parent().parent().child('appointments/' + $bid + '/' + $sid + '/' + newData.val()).child('cells/c0').val() === $hhmm || newData.parent().parent().parent().parent().parent().child('appointments/' + $bid + '/' + $sid + '/' + newData.val()).child('cells/c1').val() === $hhmm || newData.parent().parent().parent().parent().parent().child('appointments/' + $bid + '/' + $sid + '/' + newData.val()).child('cells/c2').val() === $hhmm || newData.parent().parent().parent().parent().parent().child('appointments/' + $bid + '/' + $sid + '/' + newData.val()).child('cells/c3').val() === $hhmm || newData.parent().parent().parent().parent().parent().child('appointments/' + $bid + '/' + $sid + '/' + newData.val()).child('cells/c4').val() === $hhmm || newData.parent().parent().parent().parent().parent().child('appointments/' + $bid + '/' + $sid + '/' + newData.val()).child('cells/c5').val() === $hhmm || newData.parent().parent().parent().parent().parent().child('appointments/' + $bid + '/' + $sid + '/' + newData.val()).child('cells/c6').val() === $hhmm || newData.parent().parent().parent().parent().parent().child('appointments/' + $bid + '/' + $sid + '/' + newData.val()).child('cells/c7').val() === $hhmm || newData.parent().parent().parent().parent().parent().child('appointments/' + $bid + '/' + $sid + '/' + newData.val()).child('cells/c8').val() === $hhmm || newData.parent().parent().parent().parent().parent().child('appointments/' + $bid + '/' + $sid + '/' + newData.val()).child('cells/c9').val() === $hhmm || newData.parent().parent().parent().parent().parent().child('appointments/' + $bid + '/' + $sid + '/' + newData.val()).child('cells/c10').val() === $hhmm || newData.parent().parent().parent().parent().parent().child('appointments/' + $bid + '/' + $sid + '/' + newData.val()).child('cells/c11').val() === $hhmm || newData.parent().parent().parent().parent().parent().child('appointments/' + $bid + '/' + $sid + '/' + newData.val()).child('cells/c12').val() === $hhmm || newData.parent().parent().parent().parent().parent().child('appointments/' + $bid + '/' + $sid + '/' + newData.val()).child('cells/c13').val() === $hhmm || newData.parent().parent().parent().parent().parent().child('appointments/' + $bid + '/' + $sid + '/' + newData.val()).child('cells/c14').val() === $hhmm || newData.parent().parent().parent().parent().parent().child('appointments/' + $bid + '/' + $sid + '/' + newData.val()).child('cells/c15').val() === $hhmm)) || (data.exists() && newData.val() === null && (((auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() === 'owner') || (auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() === 'staff' && root.child('businessMembers/' + $bid + '/' + auth.uid + '/staffId').val() === $sid)) || (auth != null && newData.parent().parent().parent().parent().parent().child('appointments/' + $bid + '/' + $sid + '/' + data.val()).child('customerUid').val() === auth.uid)) && (newData.parent().parent().parent().parent().parent().child('appointments/' + $bid + '/' + $sid + '/' + data.val()).child('status').val() === 'cancelled' || newData.parent().parent().parent().parent().parent().child('appointments/' + $bid + '/' + $sid + '/' + data.val()).child('date').val() !== $date || (newData.parent().parent().parent().parent().parent().child('appointments/' + $bid + '/' + $sid + '/' + data.val()).child('cells/c0').val() !== $hhmm && newData.parent().parent().parent().parent().parent().child('appointments/' + $bid + '/' + $sid + '/' + data.val()).child('cells/c1').val() !== $hhmm && newData.parent().parent().parent().parent().parent().child('appointments/' + $bid + '/' + $sid + '/' + data.val()).child('cells/c2').val() !== $hhmm && newData.parent().parent().parent().parent().parent().child('appointments/' + $bid + '/' + $sid + '/' + data.val()).child('cells/c3').val() !== $hhmm && newData.parent().parent().parent().parent().parent().child('appointments/' + $bid + '/' + $sid + '/' + data.val()).child('cells/c4').val() !== $hhmm && newData.parent().parent().parent().parent().parent().child('appointments/' + $bid + '/' + $sid + '/' + data.val()).child('cells/c5').val() !== $hhmm && newData.parent().parent().parent().parent().parent().child('appointments/' + $bid + '/' + $sid + '/' + data.val()).child('cells/c6').val() !== $hhmm && newData.parent().parent().parent().parent().parent().child('appointments/' + $bid + '/' + $sid + '/' + data.val()).child('cells/c7').val() !== $hhmm && newData.parent().parent().parent().parent().parent().child('appointments/' + $bid + '/' + $sid + '/' + data.val()).child('cells/c8').val() !== $hhmm && newData.parent().parent().parent().parent().parent().child('appointments/' + $bid + '/' + $sid + '/' + data.val()).child('cells/c9').val() !== $hhmm && newData.parent().parent().parent().parent().parent().child('appointments/' + $bid + '/' + $sid + '/' + data.val()).child('cells/c10').val() !== $hhmm && newData.parent().parent().parent().parent().parent().child('appointments/' + $bid + '/' + $sid + '/' + data.val()).child('cells/c11').val() !== $hhmm && newData.parent().parent().parent().parent().parent().child('appointments/' + $bid + '/' + $sid + '/' + data.val()).child('cells/c12').val() !== $hhmm && newData.parent().parent().parent().parent().parent().child('appointments/' + $bid + '/' + $sid + '/' + data.val()).child('cells/c13').val() !== $hhmm && newData.parent().parent().parent().parent().parent().child('appointments/' + $bid + '/' + $sid + '/' + data.val()).child('cells/c14').val() !== $hhmm && newData.parent().parent().parent().parent().parent().child('appointments/' + $bid + '/' + $sid + '/' + data.val()).child('cells/c15').val() !== $hhmm)))",
+              ".validate": "$date.matches(/^20[0-9]{2}(0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])$/) && $hhmm.matches(/^(([01][0-9]|2[0-3])[0-5][0-9]|2400)$/) && newData.isString()"
+            }
+          }
+        }
+      }
+    },
+    "appointments": {
+      "$bid": {
+        ".read": "(auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() === 'owner')",
+        "$sid": {
+          ".read": "(auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() === 'staff' && root.child('businessMembers/' + $bid + '/' + auth.uid + '/staffId').val() === $sid)",
+          ".indexOn": [
+            "date"
+          ],
+          "$aid": {
+            ".read": "auth != null && data.child('customerUid').val() === auth.uid",
+            ".write": "(!data.exists() && newData.exists() && auth != null && auth.token.email_verified === true) || (data.exists() && newData.exists() && data.child('status').val() === 'booked' && (((auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() === 'owner') || (auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() === 'staff' && root.child('businessMembers/' + $bid + '/' + auth.uid + '/staffId').val() === $sid)) || (auth != null && data.child('customerUid').val() === auth.uid && (root.child('calendar/' + data.child('date').val() + '/day').val() * 86400000 - 10800000 + root.child('grid/' + data.child('start').val() + '/min').val() * 60000) > now + (root.child('businesses/' + $bid + '/settings/cancelWindowHours').exists() ? root.child('businesses/' + $bid + '/settings/cancelWindowHours').val() : 0) * 3600000)))",
+            ".validate": "newData.hasChildren(['customerUid', 'customerName', 'customerPhone', 'serviceId', 'serviceName', 'staffName', 'businessName', 'price', 'durationMin', 'date', 'start', 'endKey', 'cellCount', 'cells', 'status', 'code', 'createdAt', 'holdKey']) && (data.exists() ? (((newData.child('status').val() === 'cancelled' || (newData.child('status').val() === 'completed' && ((auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() === 'owner') || (auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() === 'staff' && root.child('businessMembers/' + $bid + '/' + auth.uid + '/staffId').val() === $sid)))) && newData.child('customerUid').val() === data.child('customerUid').val() && newData.child('customerName').val() === data.child('customerName').val() && newData.child('customerPhone').val() === data.child('customerPhone').val() && newData.child('serviceId').val() === data.child('serviceId').val() && newData.child('serviceName').val() === data.child('serviceName').val() && newData.child('staffName').val() === data.child('staffName').val() && newData.child('businessName').val() === data.child('businessName').val() && newData.child('price').val() === data.child('price').val() && newData.child('durationMin').val() === data.child('durationMin').val() && newData.child('code').val() === data.child('code').val() && newData.child('createdAt').val() === data.child('createdAt').val() && newData.child('holdKey').val() === data.child('holdKey').val() && newData.child('date').val() === data.child('date').val() && newData.child('start').val() === data.child('start').val() && newData.child('endKey').val() === data.child('endKey').val() && newData.child('cellCount').val() === data.child('cellCount').val() && newData.child('rescheduleCount').val() === data.child('rescheduleCount').val() && newData.child('cells/c0').val() === data.child('cells/c0').val() && newData.child('cells/c1').val() === data.child('cells/c1').val() && newData.child('cells/c2').val() === data.child('cells/c2').val() && newData.child('cells/c3').val() === data.child('cells/c3').val() && newData.child('cells/c4').val() === data.child('cells/c4').val() && newData.child('cells/c5').val() === data.child('cells/c5').val() && newData.child('cells/c6').val() === data.child('cells/c6').val() && newData.child('cells/c7').val() === data.child('cells/c7').val() && newData.child('cells/c8').val() === data.child('cells/c8').val() && newData.child('cells/c9').val() === data.child('cells/c9').val() && newData.child('cells/c10').val() === data.child('cells/c10').val() && newData.child('cells/c11').val() === data.child('cells/c11').val() && newData.child('cells/c12').val() === data.child('cells/c12').val() && newData.child('cells/c13').val() === data.child('cells/c13').val() && newData.child('cells/c14').val() === data.child('cells/c14').val() && newData.child('cells/c15').val() === data.child('cells/c15').val() && (newData.child('status').val() !== 'cancelled' || (newData.child('cancelledBy').val() === (auth.uid === data.child('customerUid').val() ? 'customer' : 'business') && (data.child('cellCount').val() <= 0 || newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + data.child('date').val() + '/' + data.child('cells/c0').val()).val() !== $aid) && (data.child('cellCount').val() <= 1 || newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + data.child('date').val() + '/' + data.child('cells/c1').val()).val() !== $aid) && (data.child('cellCount').val() <= 2 || newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + data.child('date').val() + '/' + data.child('cells/c2').val()).val() !== $aid) && (data.child('cellCount').val() <= 3 || newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + data.child('date').val() + '/' + data.child('cells/c3').val()).val() !== $aid) && (data.child('cellCount').val() <= 4 || newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + data.child('date').val() + '/' + data.child('cells/c4').val()).val() !== $aid) && (data.child('cellCount').val() <= 5 || newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + data.child('date').val() + '/' + data.child('cells/c5').val()).val() !== $aid) && (data.child('cellCount').val() <= 6 || newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + data.child('date').val() + '/' + data.child('cells/c6').val()).val() !== $aid) && (data.child('cellCount').val() <= 7 || newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + data.child('date').val() + '/' + data.child('cells/c7').val()).val() !== $aid) && (data.child('cellCount').val() <= 8 || newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + data.child('date').val() + '/' + data.child('cells/c8').val()).val() !== $aid) && (data.child('cellCount').val() <= 9 || newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + data.child('date').val() + '/' + data.child('cells/c9').val()).val() !== $aid) && (data.child('cellCount').val() <= 10 || newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + data.child('date').val() + '/' + data.child('cells/c10').val()).val() !== $aid) && (data.child('cellCount').val() <= 11 || newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + data.child('date').val() + '/' + data.child('cells/c11').val()).val() !== $aid) && (data.child('cellCount').val() <= 12 || newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + data.child('date').val() + '/' + data.child('cells/c12').val()).val() !== $aid) && (data.child('cellCount').val() <= 13 || newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + data.child('date').val() + '/' + data.child('cells/c13').val()).val() !== $aid) && (data.child('cellCount').val() <= 14 || newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + data.child('date').val() + '/' + data.child('cells/c14').val()).val() !== $aid) && (data.child('cellCount').val() <= 15 || newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + data.child('date').val() + '/' + data.child('cells/c15').val()).val() !== $aid))) && newData.parent().parent().parent().parent().child('customerHolds/' + data.child('customerUid').val() + '/' + $bid + '/' + data.child('holdKey').val()).val() !== $aid) || (newData.child('status').val() === 'booked' && !newData.child('cancelledBy').exists() && newData.child('customerUid').val() === data.child('customerUid').val() && newData.child('customerName').val() === data.child('customerName').val() && newData.child('customerPhone').val() === data.child('customerPhone').val() && newData.child('serviceId').val() === data.child('serviceId').val() && newData.child('serviceName').val() === data.child('serviceName').val() && newData.child('staffName').val() === data.child('staffName').val() && newData.child('businessName').val() === data.child('businessName').val() && newData.child('price').val() === data.child('price').val() && newData.child('durationMin').val() === data.child('durationMin').val() && newData.child('code').val() === data.child('code').val() && newData.child('createdAt').val() === data.child('createdAt').val() && newData.child('holdKey').val() === data.child('holdKey').val() && newData.child('rescheduleCount').val() === (data.child('rescheduleCount').val() == null ? 0 : data.child('rescheduleCount').val()) + 1 && (((auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() === 'owner') || (auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() === 'staff' && root.child('businessMembers/' + $bid + '/' + auth.uid + '/staffId').val() === $sid)) || newData.child('rescheduleCount').val() <= 3) && root.child('businessStatus/' + $bid).val() === 'approved' && root.child('businesses/' + $bid + '/services/' + newData.child('serviceId').val() + '/active').val() === true && root.child('businesses/' + $bid + '/services/' + newData.child('serviceId').val() + '/staffIds/' + $sid + '').val() === true && root.child('businesses/' + $bid + '/staff/' + $sid + '/active').val() === true && root.child('grid/' + newData.child('start').val() + '/min').val() % root.child('businesses/' + $bid + '/settings/slotMinutes').val() === 0 && newData.child('cellCount').val() >= 1 && newData.child('cellCount').val() <= 16 && newData.child('cellCount').val() * root.child('businesses/' + $bid + '/settings/slotMinutes').val() >= newData.child('durationMin').val() && (newData.child('cellCount').val() - 1) * root.child('businesses/' + $bid + '/settings/slotMinutes').val() < newData.child('durationMin').val() && root.child('grid/' + newData.child('endKey').val() + '/min').val() === root.child('grid/' + newData.child('start').val() + '/min').val() + newData.child('cellCount').val() * root.child('businesses/' + $bid + '/settings/slotMinutes').val() && (newData.child('cells/c0').val() === newData.child('start').val() && newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + newData.child('date').val() + '/' + newData.child('cells/c0').val()).val() === $aid) && (newData.child('cellCount').val() <= 1 ? !newData.child('cells/c1').exists() : (root.child('grid/' + newData.child('cells/c1').val() + '/min').val() === root.child('grid/' + newData.child('start').val() + '/min').val() + 1 * root.child('businesses/' + $bid + '/settings/slotMinutes').val() && newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + newData.child('date').val() + '/' + newData.child('cells/c1').val()).val() === $aid)) && (newData.child('cellCount').val() <= 2 ? !newData.child('cells/c2').exists() : (root.child('grid/' + newData.child('cells/c2').val() + '/min').val() === root.child('grid/' + newData.child('start').val() + '/min').val() + 2 * root.child('businesses/' + $bid + '/settings/slotMinutes').val() && newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + newData.child('date').val() + '/' + newData.child('cells/c2').val()).val() === $aid)) && (newData.child('cellCount').val() <= 3 ? !newData.child('cells/c3').exists() : (root.child('grid/' + newData.child('cells/c3').val() + '/min').val() === root.child('grid/' + newData.child('start').val() + '/min').val() + 3 * root.child('businesses/' + $bid + '/settings/slotMinutes').val() && newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + newData.child('date').val() + '/' + newData.child('cells/c3').val()).val() === $aid)) && (newData.child('cellCount').val() <= 4 ? !newData.child('cells/c4').exists() : (root.child('grid/' + newData.child('cells/c4').val() + '/min').val() === root.child('grid/' + newData.child('start').val() + '/min').val() + 4 * root.child('businesses/' + $bid + '/settings/slotMinutes').val() && newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + newData.child('date').val() + '/' + newData.child('cells/c4').val()).val() === $aid)) && (newData.child('cellCount').val() <= 5 ? !newData.child('cells/c5').exists() : (root.child('grid/' + newData.child('cells/c5').val() + '/min').val() === root.child('grid/' + newData.child('start').val() + '/min').val() + 5 * root.child('businesses/' + $bid + '/settings/slotMinutes').val() && newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + newData.child('date').val() + '/' + newData.child('cells/c5').val()).val() === $aid)) && (newData.child('cellCount').val() <= 6 ? !newData.child('cells/c6').exists() : (root.child('grid/' + newData.child('cells/c6').val() + '/min').val() === root.child('grid/' + newData.child('start').val() + '/min').val() + 6 * root.child('businesses/' + $bid + '/settings/slotMinutes').val() && newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + newData.child('date').val() + '/' + newData.child('cells/c6').val()).val() === $aid)) && (newData.child('cellCount').val() <= 7 ? !newData.child('cells/c7').exists() : (root.child('grid/' + newData.child('cells/c7').val() + '/min').val() === root.child('grid/' + newData.child('start').val() + '/min').val() + 7 * root.child('businesses/' + $bid + '/settings/slotMinutes').val() && newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + newData.child('date').val() + '/' + newData.child('cells/c7').val()).val() === $aid)) && (newData.child('cellCount').val() <= 8 ? !newData.child('cells/c8').exists() : (root.child('grid/' + newData.child('cells/c8').val() + '/min').val() === root.child('grid/' + newData.child('start').val() + '/min').val() + 8 * root.child('businesses/' + $bid + '/settings/slotMinutes').val() && newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + newData.child('date').val() + '/' + newData.child('cells/c8').val()).val() === $aid)) && (newData.child('cellCount').val() <= 9 ? !newData.child('cells/c9').exists() : (root.child('grid/' + newData.child('cells/c9').val() + '/min').val() === root.child('grid/' + newData.child('start').val() + '/min').val() + 9 * root.child('businesses/' + $bid + '/settings/slotMinutes').val() && newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + newData.child('date').val() + '/' + newData.child('cells/c9').val()).val() === $aid)) && (newData.child('cellCount').val() <= 10 ? !newData.child('cells/c10').exists() : (root.child('grid/' + newData.child('cells/c10').val() + '/min').val() === root.child('grid/' + newData.child('start').val() + '/min').val() + 10 * root.child('businesses/' + $bid + '/settings/slotMinutes').val() && newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + newData.child('date').val() + '/' + newData.child('cells/c10').val()).val() === $aid)) && (newData.child('cellCount').val() <= 11 ? !newData.child('cells/c11').exists() : (root.child('grid/' + newData.child('cells/c11').val() + '/min').val() === root.child('grid/' + newData.child('start').val() + '/min').val() + 11 * root.child('businesses/' + $bid + '/settings/slotMinutes').val() && newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + newData.child('date').val() + '/' + newData.child('cells/c11').val()).val() === $aid)) && (newData.child('cellCount').val() <= 12 ? !newData.child('cells/c12').exists() : (root.child('grid/' + newData.child('cells/c12').val() + '/min').val() === root.child('grid/' + newData.child('start').val() + '/min').val() + 12 * root.child('businesses/' + $bid + '/settings/slotMinutes').val() && newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + newData.child('date').val() + '/' + newData.child('cells/c12').val()).val() === $aid)) && (newData.child('cellCount').val() <= 13 ? !newData.child('cells/c13').exists() : (root.child('grid/' + newData.child('cells/c13').val() + '/min').val() === root.child('grid/' + newData.child('start').val() + '/min').val() + 13 * root.child('businesses/' + $bid + '/settings/slotMinutes').val() && newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + newData.child('date').val() + '/' + newData.child('cells/c13').val()).val() === $aid)) && (newData.child('cellCount').val() <= 14 ? !newData.child('cells/c14').exists() : (root.child('grid/' + newData.child('cells/c14').val() + '/min').val() === root.child('grid/' + newData.child('start').val() + '/min').val() + 14 * root.child('businesses/' + $bid + '/settings/slotMinutes').val() && newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + newData.child('date').val() + '/' + newData.child('cells/c14').val()).val() === $aid)) && (newData.child('cellCount').val() <= 15 ? !newData.child('cells/c15').exists() : (root.child('grid/' + newData.child('cells/c15').val() + '/min').val() === root.child('grid/' + newData.child('start').val() + '/min').val() + 15 * root.child('businesses/' + $bid + '/settings/slotMinutes').val() && newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + newData.child('date').val() + '/' + newData.child('cells/c15').val()).val() === $aid)) && root.child('calendar/' + newData.child('date').val() + '/wd').exists() && (root.child('calendar/' + newData.child('date').val() + '/day').val() * 86400000 - 10800000) + root.child('grid/' + newData.child('start').val() + '/min').val() * 60000 > now && (root.child('calendar/' + newData.child('date').val() + '/day').val() * 86400000 - 10800000) <= now + root.child('businesses/' + $bid + '/settings/maxAdvanceDays').val() * 86400000 && root.child('businesses/' + $bid + '/hours/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/open').exists() && root.child('grid/' + newData.child('start').val() + '/label').val() >= root.child('businesses/' + $bid + '/hours/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/open').val() && root.child('grid/' + newData.child('endKey').val() + '/label').val() <= root.child('businesses/' + $bid + '/hours/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/close').val() && (!root.child('businesses/' + $bid + '/staffHours/' + $sid + '/' + root.child('calendar/' + newData.child('date').val() + '/wd').val()).exists() || (root.child('businesses/' + $bid + '/staffHours/' + $sid + '/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/open').exists() && root.child('grid/' + newData.child('start').val() + '/label').val() >= root.child('businesses/' + $bid + '/staffHours/' + $sid + '/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/open').val() && root.child('grid/' + newData.child('endKey').val() + '/label').val() <= root.child('businesses/' + $bid + '/staffHours/' + $sid + '/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/close').val())) && (!root.child('businesses/' + $bid + '/hours/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b0').exists() || root.child('grid/' + newData.child('start').val() + '/label').val() >= root.child('businesses/' + $bid + '/hours/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b0/to').val() || root.child('grid/' + newData.child('endKey').val() + '/label').val() <= root.child('businesses/' + $bid + '/hours/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b0/from').val()) && (!root.child('businesses/' + $bid + '/staffHours/' + $sid + '/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b0').exists() || root.child('grid/' + newData.child('start').val() + '/label').val() >= root.child('businesses/' + $bid + '/staffHours/' + $sid + '/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b0/to').val() || root.child('grid/' + newData.child('endKey').val() + '/label').val() <= root.child('businesses/' + $bid + '/staffHours/' + $sid + '/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b0/from').val()) && (!root.child('businesses/' + $bid + '/timeOff/' + $sid + '/' + newData.child('date').val() + '/t0').exists() || root.child('grid/' + newData.child('start').val() + '/label').val() >= root.child('businesses/' + $bid + '/timeOff/' + $sid + '/' + newData.child('date').val() + '/t0/to').val() || root.child('grid/' + newData.child('endKey').val() + '/label').val() <= root.child('businesses/' + $bid + '/timeOff/' + $sid + '/' + newData.child('date').val() + '/t0/from').val()) && (!root.child('businesses/' + $bid + '/hours/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b1').exists() || root.child('grid/' + newData.child('start').val() + '/label').val() >= root.child('businesses/' + $bid + '/hours/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b1/to').val() || root.child('grid/' + newData.child('endKey').val() + '/label').val() <= root.child('businesses/' + $bid + '/hours/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b1/from').val()) && (!root.child('businesses/' + $bid + '/staffHours/' + $sid + '/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b1').exists() || root.child('grid/' + newData.child('start').val() + '/label').val() >= root.child('businesses/' + $bid + '/staffHours/' + $sid + '/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b1/to').val() || root.child('grid/' + newData.child('endKey').val() + '/label').val() <= root.child('businesses/' + $bid + '/staffHours/' + $sid + '/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b1/from').val()) && (!root.child('businesses/' + $bid + '/timeOff/' + $sid + '/' + newData.child('date').val() + '/t1').exists() || root.child('grid/' + newData.child('start').val() + '/label').val() >= root.child('businesses/' + $bid + '/timeOff/' + $sid + '/' + newData.child('date').val() + '/t1/to').val() || root.child('grid/' + newData.child('endKey').val() + '/label').val() <= root.child('businesses/' + $bid + '/timeOff/' + $sid + '/' + newData.child('date').val() + '/t1/from').val()) && (!root.child('businesses/' + $bid + '/hours/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b2').exists() || root.child('grid/' + newData.child('start').val() + '/label').val() >= root.child('businesses/' + $bid + '/hours/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b2/to').val() || root.child('grid/' + newData.child('endKey').val() + '/label').val() <= root.child('businesses/' + $bid + '/hours/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b2/from').val()) && (!root.child('businesses/' + $bid + '/staffHours/' + $sid + '/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b2').exists() || root.child('grid/' + newData.child('start').val() + '/label').val() >= root.child('businesses/' + $bid + '/staffHours/' + $sid + '/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b2/to').val() || root.child('grid/' + newData.child('endKey').val() + '/label').val() <= root.child('businesses/' + $bid + '/staffHours/' + $sid + '/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b2/from').val()) && (!root.child('businesses/' + $bid + '/timeOff/' + $sid + '/' + newData.child('date').val() + '/t2').exists() || root.child('grid/' + newData.child('start').val() + '/label').val() >= root.child('businesses/' + $bid + '/timeOff/' + $sid + '/' + newData.child('date').val() + '/t2/to').val() || root.child('grid/' + newData.child('endKey').val() + '/label').val() <= root.child('businesses/' + $bid + '/timeOff/' + $sid + '/' + newData.child('date').val() + '/t2/from').val()) && (!root.child('businesses/' + $bid + '/hours/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b3').exists() || root.child('grid/' + newData.child('start').val() + '/label').val() >= root.child('businesses/' + $bid + '/hours/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b3/to').val() || root.child('grid/' + newData.child('endKey').val() + '/label').val() <= root.child('businesses/' + $bid + '/hours/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b3/from').val()) && (!root.child('businesses/' + $bid + '/staffHours/' + $sid + '/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b3').exists() || root.child('grid/' + newData.child('start').val() + '/label').val() >= root.child('businesses/' + $bid + '/staffHours/' + $sid + '/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b3/to').val() || root.child('grid/' + newData.child('endKey').val() + '/label').val() <= root.child('businesses/' + $bid + '/staffHours/' + $sid + '/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b3/from').val()) && (!root.child('businesses/' + $bid + '/timeOff/' + $sid + '/' + newData.child('date').val() + '/t3').exists() || root.child('grid/' + newData.child('start').val() + '/label').val() >= root.child('businesses/' + $bid + '/timeOff/' + $sid + '/' + newData.child('date').val() + '/t3/to').val() || root.child('grid/' + newData.child('endKey').val() + '/label').val() <= root.child('businesses/' + $bid + '/timeOff/' + $sid + '/' + newData.child('date').val() + '/t3/from').val()) && (data.child('cellCount').val() <= 0 || newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + data.child('date').val() + '/' + data.child('cells/c0').val()).val() !== $aid || (newData.child('date').val() === data.child('date').val() && root.child('grid/' + data.child('cells/c0').val() + '/min').val() >= root.child('grid/' + newData.child('start').val() + '/min').val() && root.child('grid/' + data.child('cells/c0').val() + '/min').val() < root.child('grid/' + newData.child('endKey').val() + '/min').val())) && (data.child('cellCount').val() <= 1 || newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + data.child('date').val() + '/' + data.child('cells/c1').val()).val() !== $aid || (newData.child('date').val() === data.child('date').val() && root.child('grid/' + data.child('cells/c1').val() + '/min').val() >= root.child('grid/' + newData.child('start').val() + '/min').val() && root.child('grid/' + data.child('cells/c1').val() + '/min').val() < root.child('grid/' + newData.child('endKey').val() + '/min').val())) && (data.child('cellCount').val() <= 2 || newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + data.child('date').val() + '/' + data.child('cells/c2').val()).val() !== $aid || (newData.child('date').val() === data.child('date').val() && root.child('grid/' + data.child('cells/c2').val() + '/min').val() >= root.child('grid/' + newData.child('start').val() + '/min').val() && root.child('grid/' + data.child('cells/c2').val() + '/min').val() < root.child('grid/' + newData.child('endKey').val() + '/min').val())) && (data.child('cellCount').val() <= 3 || newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + data.child('date').val() + '/' + data.child('cells/c3').val()).val() !== $aid || (newData.child('date').val() === data.child('date').val() && root.child('grid/' + data.child('cells/c3').val() + '/min').val() >= root.child('grid/' + newData.child('start').val() + '/min').val() && root.child('grid/' + data.child('cells/c3').val() + '/min').val() < root.child('grid/' + newData.child('endKey').val() + '/min').val())) && (data.child('cellCount').val() <= 4 || newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + data.child('date').val() + '/' + data.child('cells/c4').val()).val() !== $aid || (newData.child('date').val() === data.child('date').val() && root.child('grid/' + data.child('cells/c4').val() + '/min').val() >= root.child('grid/' + newData.child('start').val() + '/min').val() && root.child('grid/' + data.child('cells/c4').val() + '/min').val() < root.child('grid/' + newData.child('endKey').val() + '/min').val())) && (data.child('cellCount').val() <= 5 || newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + data.child('date').val() + '/' + data.child('cells/c5').val()).val() !== $aid || (newData.child('date').val() === data.child('date').val() && root.child('grid/' + data.child('cells/c5').val() + '/min').val() >= root.child('grid/' + newData.child('start').val() + '/min').val() && root.child('grid/' + data.child('cells/c5').val() + '/min').val() < root.child('grid/' + newData.child('endKey').val() + '/min').val())) && (data.child('cellCount').val() <= 6 || newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + data.child('date').val() + '/' + data.child('cells/c6').val()).val() !== $aid || (newData.child('date').val() === data.child('date').val() && root.child('grid/' + data.child('cells/c6').val() + '/min').val() >= root.child('grid/' + newData.child('start').val() + '/min').val() && root.child('grid/' + data.child('cells/c6').val() + '/min').val() < root.child('grid/' + newData.child('endKey').val() + '/min').val())) && (data.child('cellCount').val() <= 7 || newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + data.child('date').val() + '/' + data.child('cells/c7').val()).val() !== $aid || (newData.child('date').val() === data.child('date').val() && root.child('grid/' + data.child('cells/c7').val() + '/min').val() >= root.child('grid/' + newData.child('start').val() + '/min').val() && root.child('grid/' + data.child('cells/c7').val() + '/min').val() < root.child('grid/' + newData.child('endKey').val() + '/min').val())) && (data.child('cellCount').val() <= 8 || newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + data.child('date').val() + '/' + data.child('cells/c8').val()).val() !== $aid || (newData.child('date').val() === data.child('date').val() && root.child('grid/' + data.child('cells/c8').val() + '/min').val() >= root.child('grid/' + newData.child('start').val() + '/min').val() && root.child('grid/' + data.child('cells/c8').val() + '/min').val() < root.child('grid/' + newData.child('endKey').val() + '/min').val())) && (data.child('cellCount').val() <= 9 || newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + data.child('date').val() + '/' + data.child('cells/c9').val()).val() !== $aid || (newData.child('date').val() === data.child('date').val() && root.child('grid/' + data.child('cells/c9').val() + '/min').val() >= root.child('grid/' + newData.child('start').val() + '/min').val() && root.child('grid/' + data.child('cells/c9').val() + '/min').val() < root.child('grid/' + newData.child('endKey').val() + '/min').val())) && (data.child('cellCount').val() <= 10 || newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + data.child('date').val() + '/' + data.child('cells/c10').val()).val() !== $aid || (newData.child('date').val() === data.child('date').val() && root.child('grid/' + data.child('cells/c10').val() + '/min').val() >= root.child('grid/' + newData.child('start').val() + '/min').val() && root.child('grid/' + data.child('cells/c10').val() + '/min').val() < root.child('grid/' + newData.child('endKey').val() + '/min').val())) && (data.child('cellCount').val() <= 11 || newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + data.child('date').val() + '/' + data.child('cells/c11').val()).val() !== $aid || (newData.child('date').val() === data.child('date').val() && root.child('grid/' + data.child('cells/c11').val() + '/min').val() >= root.child('grid/' + newData.child('start').val() + '/min').val() && root.child('grid/' + data.child('cells/c11').val() + '/min').val() < root.child('grid/' + newData.child('endKey').val() + '/min').val())) && (data.child('cellCount').val() <= 12 || newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + data.child('date').val() + '/' + data.child('cells/c12').val()).val() !== $aid || (newData.child('date').val() === data.child('date').val() && root.child('grid/' + data.child('cells/c12').val() + '/min').val() >= root.child('grid/' + newData.child('start').val() + '/min').val() && root.child('grid/' + data.child('cells/c12').val() + '/min').val() < root.child('grid/' + newData.child('endKey').val() + '/min').val())) && (data.child('cellCount').val() <= 13 || newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + data.child('date').val() + '/' + data.child('cells/c13').val()).val() !== $aid || (newData.child('date').val() === data.child('date').val() && root.child('grid/' + data.child('cells/c13').val() + '/min').val() >= root.child('grid/' + newData.child('start').val() + '/min').val() && root.child('grid/' + data.child('cells/c13').val() + '/min').val() < root.child('grid/' + newData.child('endKey').val() + '/min').val())) && (data.child('cellCount').val() <= 14 || newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + data.child('date').val() + '/' + data.child('cells/c14').val()).val() !== $aid || (newData.child('date').val() === data.child('date').val() && root.child('grid/' + data.child('cells/c14').val() + '/min').val() >= root.child('grid/' + newData.child('start').val() + '/min').val() && root.child('grid/' + data.child('cells/c14').val() + '/min').val() < root.child('grid/' + newData.child('endKey').val() + '/min').val())) && (data.child('cellCount').val() <= 15 || newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + data.child('date').val() + '/' + data.child('cells/c15').val()).val() !== $aid || (newData.child('date').val() === data.child('date').val() && root.child('grid/' + data.child('cells/c15').val() + '/min').val() >= root.child('grid/' + newData.child('start').val() + '/min').val() && root.child('grid/' + data.child('cells/c15').val() + '/min').val() < root.child('grid/' + newData.child('endKey').val() + '/min').val())))) : (newData.child('customerUid').val() === auth.uid && newData.child('status').val() === 'booked' && !newData.child('rescheduleCount').exists() && newData.child('holdKey').val().matches(/^s[0-2]$/) && newData.parent().parent().parent().parent().child('customerHolds/' + auth.uid + '/' + $bid + '/' + newData.child('holdKey').val()).val() === $aid && newData.child('createdAt').val() > now - 600000 && newData.child('createdAt').val() < now + 600000 && root.child('businessStatus/' + $bid).val() === 'approved' && root.child('businesses/' + $bid + '/services/' + newData.child('serviceId').val() + '/active').val() === true && root.child('businesses/' + $bid + '/services/' + newData.child('serviceId').val() + '/staffIds/' + $sid + '').val() === true && root.child('businesses/' + $bid + '/staff/' + $sid + '/active').val() === true && newData.child('price').val() === root.child('businesses/' + $bid + '/services/' + newData.child('serviceId').val() + '/price').val() && newData.child('durationMin').val() === root.child('businesses/' + $bid + '/services/' + newData.child('serviceId').val() + '/durationMin').val() && newData.child('serviceName').val() === root.child('businesses/' + $bid + '/services/' + newData.child('serviceId').val() + '/name').val() && newData.child('staffName').val() === root.child('businesses/' + $bid + '/staff/' + $sid + '/name').val() && newData.child('businessName').val() === root.child('businesses/' + $bid + '/profile/name').val() && root.child('grid/' + newData.child('start').val() + '/min').val() % root.child('businesses/' + $bid + '/settings/slotMinutes').val() === 0 && newData.child('cellCount').val() >= 1 && newData.child('cellCount').val() <= 16 && newData.child('cellCount').val() * root.child('businesses/' + $bid + '/settings/slotMinutes').val() >= newData.child('durationMin').val() && (newData.child('cellCount').val() - 1) * root.child('businesses/' + $bid + '/settings/slotMinutes').val() < newData.child('durationMin').val() && root.child('grid/' + newData.child('endKey').val() + '/min').val() === root.child('grid/' + newData.child('start').val() + '/min').val() + newData.child('cellCount').val() * root.child('businesses/' + $bid + '/settings/slotMinutes').val() && (newData.child('cells/c0').val() === newData.child('start').val() && newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + newData.child('date').val() + '/' + newData.child('cells/c0').val()).val() === $aid) && (newData.child('cellCount').val() <= 1 ? !newData.child('cells/c1').exists() : (root.child('grid/' + newData.child('cells/c1').val() + '/min').val() === root.child('grid/' + newData.child('start').val() + '/min').val() + 1 * root.child('businesses/' + $bid + '/settings/slotMinutes').val() && newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + newData.child('date').val() + '/' + newData.child('cells/c1').val()).val() === $aid)) && (newData.child('cellCount').val() <= 2 ? !newData.child('cells/c2').exists() : (root.child('grid/' + newData.child('cells/c2').val() + '/min').val() === root.child('grid/' + newData.child('start').val() + '/min').val() + 2 * root.child('businesses/' + $bid + '/settings/slotMinutes').val() && newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + newData.child('date').val() + '/' + newData.child('cells/c2').val()).val() === $aid)) && (newData.child('cellCount').val() <= 3 ? !newData.child('cells/c3').exists() : (root.child('grid/' + newData.child('cells/c3').val() + '/min').val() === root.child('grid/' + newData.child('start').val() + '/min').val() + 3 * root.child('businesses/' + $bid + '/settings/slotMinutes').val() && newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + newData.child('date').val() + '/' + newData.child('cells/c3').val()).val() === $aid)) && (newData.child('cellCount').val() <= 4 ? !newData.child('cells/c4').exists() : (root.child('grid/' + newData.child('cells/c4').val() + '/min').val() === root.child('grid/' + newData.child('start').val() + '/min').val() + 4 * root.child('businesses/' + $bid + '/settings/slotMinutes').val() && newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + newData.child('date').val() + '/' + newData.child('cells/c4').val()).val() === $aid)) && (newData.child('cellCount').val() <= 5 ? !newData.child('cells/c5').exists() : (root.child('grid/' + newData.child('cells/c5').val() + '/min').val() === root.child('grid/' + newData.child('start').val() + '/min').val() + 5 * root.child('businesses/' + $bid + '/settings/slotMinutes').val() && newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + newData.child('date').val() + '/' + newData.child('cells/c5').val()).val() === $aid)) && (newData.child('cellCount').val() <= 6 ? !newData.child('cells/c6').exists() : (root.child('grid/' + newData.child('cells/c6').val() + '/min').val() === root.child('grid/' + newData.child('start').val() + '/min').val() + 6 * root.child('businesses/' + $bid + '/settings/slotMinutes').val() && newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + newData.child('date').val() + '/' + newData.child('cells/c6').val()).val() === $aid)) && (newData.child('cellCount').val() <= 7 ? !newData.child('cells/c7').exists() : (root.child('grid/' + newData.child('cells/c7').val() + '/min').val() === root.child('grid/' + newData.child('start').val() + '/min').val() + 7 * root.child('businesses/' + $bid + '/settings/slotMinutes').val() && newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + newData.child('date').val() + '/' + newData.child('cells/c7').val()).val() === $aid)) && (newData.child('cellCount').val() <= 8 ? !newData.child('cells/c8').exists() : (root.child('grid/' + newData.child('cells/c8').val() + '/min').val() === root.child('grid/' + newData.child('start').val() + '/min').val() + 8 * root.child('businesses/' + $bid + '/settings/slotMinutes').val() && newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + newData.child('date').val() + '/' + newData.child('cells/c8').val()).val() === $aid)) && (newData.child('cellCount').val() <= 9 ? !newData.child('cells/c9').exists() : (root.child('grid/' + newData.child('cells/c9').val() + '/min').val() === root.child('grid/' + newData.child('start').val() + '/min').val() + 9 * root.child('businesses/' + $bid + '/settings/slotMinutes').val() && newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + newData.child('date').val() + '/' + newData.child('cells/c9').val()).val() === $aid)) && (newData.child('cellCount').val() <= 10 ? !newData.child('cells/c10').exists() : (root.child('grid/' + newData.child('cells/c10').val() + '/min').val() === root.child('grid/' + newData.child('start').val() + '/min').val() + 10 * root.child('businesses/' + $bid + '/settings/slotMinutes').val() && newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + newData.child('date').val() + '/' + newData.child('cells/c10').val()).val() === $aid)) && (newData.child('cellCount').val() <= 11 ? !newData.child('cells/c11').exists() : (root.child('grid/' + newData.child('cells/c11').val() + '/min').val() === root.child('grid/' + newData.child('start').val() + '/min').val() + 11 * root.child('businesses/' + $bid + '/settings/slotMinutes').val() && newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + newData.child('date').val() + '/' + newData.child('cells/c11').val()).val() === $aid)) && (newData.child('cellCount').val() <= 12 ? !newData.child('cells/c12').exists() : (root.child('grid/' + newData.child('cells/c12').val() + '/min').val() === root.child('grid/' + newData.child('start').val() + '/min').val() + 12 * root.child('businesses/' + $bid + '/settings/slotMinutes').val() && newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + newData.child('date').val() + '/' + newData.child('cells/c12').val()).val() === $aid)) && (newData.child('cellCount').val() <= 13 ? !newData.child('cells/c13').exists() : (root.child('grid/' + newData.child('cells/c13').val() + '/min').val() === root.child('grid/' + newData.child('start').val() + '/min').val() + 13 * root.child('businesses/' + $bid + '/settings/slotMinutes').val() && newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + newData.child('date').val() + '/' + newData.child('cells/c13').val()).val() === $aid)) && (newData.child('cellCount').val() <= 14 ? !newData.child('cells/c14').exists() : (root.child('grid/' + newData.child('cells/c14').val() + '/min').val() === root.child('grid/' + newData.child('start').val() + '/min').val() + 14 * root.child('businesses/' + $bid + '/settings/slotMinutes').val() && newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + newData.child('date').val() + '/' + newData.child('cells/c14').val()).val() === $aid)) && (newData.child('cellCount').val() <= 15 ? !newData.child('cells/c15').exists() : (root.child('grid/' + newData.child('cells/c15').val() + '/min').val() === root.child('grid/' + newData.child('start').val() + '/min').val() + 15 * root.child('businesses/' + $bid + '/settings/slotMinutes').val() && newData.parent().parent().parent().parent().child('slotLocks/' + $bid + '/' + $sid + '/' + newData.child('date').val() + '/' + newData.child('cells/c15').val()).val() === $aid)) && root.child('calendar/' + newData.child('date').val() + '/wd').exists() && (root.child('calendar/' + newData.child('date').val() + '/day').val() * 86400000 - 10800000) + root.child('grid/' + newData.child('start').val() + '/min').val() * 60000 > now && (root.child('calendar/' + newData.child('date').val() + '/day').val() * 86400000 - 10800000) <= now + root.child('businesses/' + $bid + '/settings/maxAdvanceDays').val() * 86400000 && root.child('businesses/' + $bid + '/hours/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/open').exists() && root.child('grid/' + newData.child('start').val() + '/label').val() >= root.child('businesses/' + $bid + '/hours/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/open').val() && root.child('grid/' + newData.child('endKey').val() + '/label').val() <= root.child('businesses/' + $bid + '/hours/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/close').val() && (!root.child('businesses/' + $bid + '/staffHours/' + $sid + '/' + root.child('calendar/' + newData.child('date').val() + '/wd').val()).exists() || (root.child('businesses/' + $bid + '/staffHours/' + $sid + '/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/open').exists() && root.child('grid/' + newData.child('start').val() + '/label').val() >= root.child('businesses/' + $bid + '/staffHours/' + $sid + '/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/open').val() && root.child('grid/' + newData.child('endKey').val() + '/label').val() <= root.child('businesses/' + $bid + '/staffHours/' + $sid + '/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/close').val())) && (!root.child('businesses/' + $bid + '/hours/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b0').exists() || root.child('grid/' + newData.child('start').val() + '/label').val() >= root.child('businesses/' + $bid + '/hours/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b0/to').val() || root.child('grid/' + newData.child('endKey').val() + '/label').val() <= root.child('businesses/' + $bid + '/hours/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b0/from').val()) && (!root.child('businesses/' + $bid + '/staffHours/' + $sid + '/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b0').exists() || root.child('grid/' + newData.child('start').val() + '/label').val() >= root.child('businesses/' + $bid + '/staffHours/' + $sid + '/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b0/to').val() || root.child('grid/' + newData.child('endKey').val() + '/label').val() <= root.child('businesses/' + $bid + '/staffHours/' + $sid + '/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b0/from').val()) && (!root.child('businesses/' + $bid + '/timeOff/' + $sid + '/' + newData.child('date').val() + '/t0').exists() || root.child('grid/' + newData.child('start').val() + '/label').val() >= root.child('businesses/' + $bid + '/timeOff/' + $sid + '/' + newData.child('date').val() + '/t0/to').val() || root.child('grid/' + newData.child('endKey').val() + '/label').val() <= root.child('businesses/' + $bid + '/timeOff/' + $sid + '/' + newData.child('date').val() + '/t0/from').val()) && (!root.child('businesses/' + $bid + '/hours/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b1').exists() || root.child('grid/' + newData.child('start').val() + '/label').val() >= root.child('businesses/' + $bid + '/hours/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b1/to').val() || root.child('grid/' + newData.child('endKey').val() + '/label').val() <= root.child('businesses/' + $bid + '/hours/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b1/from').val()) && (!root.child('businesses/' + $bid + '/staffHours/' + $sid + '/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b1').exists() || root.child('grid/' + newData.child('start').val() + '/label').val() >= root.child('businesses/' + $bid + '/staffHours/' + $sid + '/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b1/to').val() || root.child('grid/' + newData.child('endKey').val() + '/label').val() <= root.child('businesses/' + $bid + '/staffHours/' + $sid + '/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b1/from').val()) && (!root.child('businesses/' + $bid + '/timeOff/' + $sid + '/' + newData.child('date').val() + '/t1').exists() || root.child('grid/' + newData.child('start').val() + '/label').val() >= root.child('businesses/' + $bid + '/timeOff/' + $sid + '/' + newData.child('date').val() + '/t1/to').val() || root.child('grid/' + newData.child('endKey').val() + '/label').val() <= root.child('businesses/' + $bid + '/timeOff/' + $sid + '/' + newData.child('date').val() + '/t1/from').val()) && (!root.child('businesses/' + $bid + '/hours/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b2').exists() || root.child('grid/' + newData.child('start').val() + '/label').val() >= root.child('businesses/' + $bid + '/hours/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b2/to').val() || root.child('grid/' + newData.child('endKey').val() + '/label').val() <= root.child('businesses/' + $bid + '/hours/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b2/from').val()) && (!root.child('businesses/' + $bid + '/staffHours/' + $sid + '/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b2').exists() || root.child('grid/' + newData.child('start').val() + '/label').val() >= root.child('businesses/' + $bid + '/staffHours/' + $sid + '/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b2/to').val() || root.child('grid/' + newData.child('endKey').val() + '/label').val() <= root.child('businesses/' + $bid + '/staffHours/' + $sid + '/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b2/from').val()) && (!root.child('businesses/' + $bid + '/timeOff/' + $sid + '/' + newData.child('date').val() + '/t2').exists() || root.child('grid/' + newData.child('start').val() + '/label').val() >= root.child('businesses/' + $bid + '/timeOff/' + $sid + '/' + newData.child('date').val() + '/t2/to').val() || root.child('grid/' + newData.child('endKey').val() + '/label').val() <= root.child('businesses/' + $bid + '/timeOff/' + $sid + '/' + newData.child('date').val() + '/t2/from').val()) && (!root.child('businesses/' + $bid + '/hours/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b3').exists() || root.child('grid/' + newData.child('start').val() + '/label').val() >= root.child('businesses/' + $bid + '/hours/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b3/to').val() || root.child('grid/' + newData.child('endKey').val() + '/label').val() <= root.child('businesses/' + $bid + '/hours/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b3/from').val()) && (!root.child('businesses/' + $bid + '/staffHours/' + $sid + '/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b3').exists() || root.child('grid/' + newData.child('start').val() + '/label').val() >= root.child('businesses/' + $bid + '/staffHours/' + $sid + '/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b3/to').val() || root.child('grid/' + newData.child('endKey').val() + '/label').val() <= root.child('businesses/' + $bid + '/staffHours/' + $sid + '/' + root.child('calendar/' + newData.child('date').val() + '/wd').val() + '/breaks/b3/from').val()) && (!root.child('businesses/' + $bid + '/timeOff/' + $sid + '/' + newData.child('date').val() + '/t3').exists() || root.child('grid/' + newData.child('start').val() + '/label').val() >= root.child('businesses/' + $bid + '/timeOff/' + $sid + '/' + newData.child('date').val() + '/t3/to').val() || root.child('grid/' + newData.child('endKey').val() + '/label').val() <= root.child('businesses/' + $bid + '/timeOff/' + $sid + '/' + newData.child('date').val() + '/t3/from').val())))",
+            "customerUid": {
+              ".validate": "newData.isString() && newData.val().length <= 128"
+            },
+            "customerName": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60"
+            },
+            "customerPhone": {
+              ".validate": "newData.isString() && newData.val().matches(/^[0-9+() -]{7,20}$/)"
+            },
+            "serviceId": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "serviceName": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
+            },
+            "staffName": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60"
+            },
+            "businessName": {
+              ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 80"
+            },
+            "price": {
+              ".validate": "newData.isNumber()"
+            },
+            "durationMin": {
+              ".validate": "newData.isNumber()"
+            },
+            "date": {
+              ".validate": "newData.isString() && newData.val().matches(/^20[0-9]{2}(0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])$/)"
+            },
+            "start": {
+              ".validate": "newData.isString() && newData.val().matches(/^(([01][0-9]|2[0-3])[0-5][0-9]|2400)$/)"
+            },
+            "endKey": {
+              ".validate": "newData.isString() && newData.val().matches(/^(([01][0-9]|2[0-3])[0-5][0-9]|2400)$/)"
+            },
+            "cellCount": {
+              ".validate": "newData.isNumber() && newData.val() % 1 === 0"
+            },
+            "cells": {
+              "$c": {
+                ".validate": "$c.matches(/^c([0-9]|1[0-5])$/) && newData.isString() && newData.val().matches(/^(([01][0-9]|2[0-3])[0-5][0-9]|2400)$/)"
+              }
+            },
+            "status": {
+              ".validate": "newData.val() === 'booked' || newData.val() === 'cancelled' || newData.val() === 'completed'"
+            },
+            "code": {
+              ".validate": "newData.isString() && newData.val().matches(/^[A-Z0-9]{10}$/)"
+            },
+            "createdAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "holdKey": {
+              ".validate": "newData.isString() && newData.val().matches(/^s[0-2]$/)"
+            },
+            "updatedAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "rescheduleCount": {
+              ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 50"
+            },
+            "cancelledBy": {
+              ".validate": "newData.val() === 'business' || newData.val() === 'customer'"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    },
+    "customerAppointments": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$aid": {
+          ".write": "(!data.exists() && newData.exists() && auth != null && auth.token.email_verified === true && auth.uid === $uid) || (data.exists() && newData.exists() && (auth != null && auth.uid === $uid || (auth != null && root.child('businessMembers/' + data.child('bid').val() + '/' + auth.uid + '/role').val() === 'owner') || (auth != null && root.child('businessMembers/' + data.child('bid').val() + '/' + auth.uid + '/role').val() === 'staff' && root.child('businessMembers/' + data.child('bid').val() + '/' + auth.uid + '/staffId').val() === data.child('staffId').val())))",
+          ".validate": "newData.hasChildren(['bid', 'staffId', 'holdKey', 'businessName', 'serviceName', 'staffName', 'date', 'start', 'status', 'code', 'price', 'durationMin', 'createdAt']) && newData.parent().parent().parent().child('appointments/' + newData.child('bid').val() + '/' + newData.child('staffId').val() + '/' + $aid).child('customerUid').val() === $uid && newData.child('holdKey').val() === newData.parent().parent().parent().child('appointments/' + newData.child('bid').val() + '/' + newData.child('staffId').val() + '/' + $aid).child('holdKey').val() && newData.child('businessName').val() === newData.parent().parent().parent().child('appointments/' + newData.child('bid').val() + '/' + newData.child('staffId').val() + '/' + $aid).child('businessName').val() && newData.child('serviceName').val() === newData.parent().parent().parent().child('appointments/' + newData.child('bid').val() + '/' + newData.child('staffId').val() + '/' + $aid).child('serviceName').val() && newData.child('staffName').val() === newData.parent().parent().parent().child('appointments/' + newData.child('bid').val() + '/' + newData.child('staffId').val() + '/' + $aid).child('staffName').val() && newData.child('date').val() === newData.parent().parent().parent().child('appointments/' + newData.child('bid').val() + '/' + newData.child('staffId').val() + '/' + $aid).child('date').val() && newData.child('start').val() === newData.parent().parent().parent().child('appointments/' + newData.child('bid').val() + '/' + newData.child('staffId').val() + '/' + $aid).child('start').val() && newData.child('status').val() === newData.parent().parent().parent().child('appointments/' + newData.child('bid').val() + '/' + newData.child('staffId').val() + '/' + $aid).child('status').val() && newData.child('code').val() === newData.parent().parent().parent().child('appointments/' + newData.child('bid').val() + '/' + newData.child('staffId').val() + '/' + $aid).child('code').val() && newData.child('price').val() === newData.parent().parent().parent().child('appointments/' + newData.child('bid').val() + '/' + newData.child('staffId').val() + '/' + $aid).child('price').val() && newData.child('durationMin').val() === newData.parent().parent().parent().child('appointments/' + newData.child('bid').val() + '/' + newData.child('staffId').val() + '/' + $aid).child('durationMin').val() && newData.child('createdAt').val() === newData.parent().parent().parent().child('appointments/' + newData.child('bid').val() + '/' + newData.child('staffId').val() + '/' + $aid).child('createdAt').val() && (!data.exists() || (newData.child('bid').val() === data.child('bid').val() && newData.child('staffId').val() === data.child('staffId').val()))",
+          "bid": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "staffId": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "businessName": {
+            ".validate": "newData.isString()"
+          },
+          "serviceName": {
+            ".validate": "newData.isString()"
+          },
+          "staffName": {
+            ".validate": "newData.isString()"
+          },
+          "date": {
+            ".validate": "newData.isString() && newData.val().matches(/^20[0-9]{2}(0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])$/)"
+          },
+          "start": {
+            ".validate": "newData.isString() && newData.val().matches(/^(([01][0-9]|2[0-3])[0-5][0-9]|2400)$/)"
+          },
+          "status": {
+            ".validate": "newData.val() === 'booked' || newData.val() === 'cancelled' || newData.val() === 'completed'"
+          },
+          "holdKey": {
+            ".validate": "newData.isString() && newData.val().matches(/^s[0-2]$/)"
+          },
+          "code": {
+            ".validate": "newData.isString() && newData.val().matches(/^[A-Z0-9]{10}$/)"
+          },
+          "price": {
+            ".validate": "newData.isNumber()"
+          },
+          "durationMin": {
+            ".validate": "newData.isNumber()"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "customerHolds": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$bid": {
+          "$k": {
+            ".write": "(auth != null && auth.token.email_verified === true && auth.uid === $uid && newData.isString() && (!data.exists() || (root.child('customerAppointments/' + $uid + '/' + data.val()).child('status').val() !== 'booked' || (root.child('calendar/' + root.child('customerAppointments/' + $uid + '/' + data.val()).child('date').val() + '/day').val() * 86400000 - 10800000 + root.child('grid/' + root.child('customerAppointments/' + $uid + '/' + data.val()).child('start').val() + '/min').val() * 60000) < now)) && newData.parent().parent().parent().parent().child('customerAppointments/' + $uid + '/' + newData.val()).child('status').val() === 'booked' && newData.parent().parent().parent().parent().child('customerAppointments/' + $uid + '/' + newData.val()).child('holdKey').val() === $k && newData.parent().parent().parent().parent().child('customerAppointments/' + $uid + '/' + newData.val()).child('bid').val() === $bid) || (newData.val() === null && data.exists() && (auth != null && auth.uid === $uid || (auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() === 'owner') || (auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() === 'staff' && root.child('businessMembers/' + $bid + '/' + auth.uid + '/staffId').val() === root.child('customerAppointments/' + $uid + '/' + data.val()).child('staffId').val())) && (newData.parent().parent().parent().parent().child('customerAppointments/' + $uid + '/' + data.val()).child('status').val() !== 'booked' || (root.child('customerAppointments/' + $uid + '/' + data.val()).child('status').val() !== 'booked' || (root.child('calendar/' + root.child('customerAppointments/' + $uid + '/' + data.val()).child('date').val() + '/day').val() * 86400000 - 10800000 + root.child('grid/' + root.child('customerAppointments/' + $uid + '/' + data.val()).child('start').val() + '/min').val() * 60000) < now)))",
+            ".validate": "$k.matches(/^s[0-2]$/) && newData.isString()"
+          }
+        }
+      }
+    },
+    "businessQuota": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$k": {
+          ".write": "(auth != null && root.child('platformAdmins/' + auth.uid).val() === true) || (auth != null && auth.token.email_verified === true && auth.uid === $uid && !data.exists() && newData.isString())",
+          ".validate": "$k.matches(/^q[0-2]$/) && newData.isString() && newData.parent().parent().parent().child('businesses/' + newData.val() + '/profile/ownerUid').val() === $uid"
+        }
+      }
+    },
+    "platformAdmins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": false
+      }
+    },
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['displayName', 'createdAt'])",
+        "displayName": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60"
+        },
+        "phone": {
+          ".validate": "newData.isString() && newData.val().matches(/^[0-9+() -]{7,20}$/)"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "slugs": {
+      "$slug": {
+        ".read": true,
+        ".write": "(auth != null && root.child('platformAdmins/' + auth.uid).val() === true) || (auth != null && auth.token.email_verified === true && !data.exists() && newData.isString() && newData.parent().parent().child('businesses/' + newData.val() + '/profile/slug').val() === $slug && newData.parent().parent().child('businesses/' + newData.val() + '/profile/ownerUid').val() === auth.uid)",
+        ".validate": "newData.isString()"
+      }
+    },
+    "businessStatus": {
+      ".read": "(auth != null && root.child('platformAdmins/' + auth.uid).val() === true)",
+      "$bid": {
+        ".read": "(auth != null && root.child('platformAdmins/' + auth.uid).val() === true) || (auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() === 'owner')",
+        ".write": "(auth != null && root.child('platformAdmins/' + auth.uid).val() === true) || (auth != null && auth.token.email_verified === true && !data.exists() && newData.val() === 'pending' && newData.parent().parent().child('businesses/' + $bid + '/profile/ownerUid').val() === auth.uid && (newData.parent().parent().child('businessQuota/' + auth.uid + '/q0').val() === $bid || newData.parent().parent().child('businessQuota/' + auth.uid + '/q1').val() === $bid || newData.parent().parent().child('businessQuota/' + auth.uid + '/q2').val() === $bid))",
+        ".validate": "newData.val() === 'pending' || newData.val() === 'approved' || newData.val() === 'suspended'"
+      }
+    },
+    "businessMembers": {
+      "$bid": {
+        ".read": "(auth != null && root.child('platformAdmins/' + auth.uid).val() === true) || (auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() === 'owner')",
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "(auth != null && root.child('platformAdmins/' + auth.uid).val() === true) || ((auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() === 'owner') && !(newData.val() === null && $uid === root.child('businesses/' + $bid + '/profile/ownerUid').val())) || (auth != null && auth.token.email_verified === true && auth.uid === $uid && !data.exists() && newData.child('role').val() === 'owner' && newData.parent().parent().parent().child('businesses/' + $bid + '/profile/ownerUid').val() === auth.uid && newData.parent().parent().parent().child('businessStatus/' + $bid).val() === 'pending') || (auth != null && auth.uid === $uid && !data.exists() && newData.child('role').val() === 'staff' && !newData.hasChild('canEditHours') && newData.child('staffId').isString() && (auth != null && auth.token.email_verified === true && root.child('staffInvites/' + $bid + '/' + newData.child('staffId').val() + '/email').val() === auth.token.email.toLowerCase() && root.child('staffInvites/' + $bid + '/' + newData.child('staffId').val() + '/expiresAt').val() > now && !root.child('staffAccounts/' + $bid + '/' + newData.child('staffId').val()).exists() && root.child('businessStatus/' + $bid).val() === 'approved') && newData.parent().parent().parent().child('staffAccounts/' + $bid + '/' + newData.child('staffId').val()).val() === auth.uid)",
+          ".validate": "newData.hasChildren(['role']) && (newData.child('role').val() !== 'owner' || $uid === newData.parent().parent().parent().child('businesses/' + $bid + '/profile/ownerUid').val()) && (newData.child('role').val() !== 'staff' || (newData.child('staffId').isString() && newData.parent().parent().parent().child('staffAccounts/' + $bid + '/' + newData.child('staffId').val()).val() === $uid))",
+          "role": {
+            ".validate": "newData.val() === 'owner' || newData.val() === 'staff'"
+          },
+          "staffId": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
+          },
+          "canEditHours": {
+            ".validate": "newData.isBoolean()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "staffAccounts": {
+      "$bid": {
+        ".read": "(auth != null && root.child('platformAdmins/' + auth.uid).val() === true) || (auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() === 'owner')",
+        "$sid": {
+          ".read": "auth != null && data.val() === auth.uid",
+          ".write": "(auth != null && root.child('platformAdmins/' + auth.uid).val() === true) || ((auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() === 'owner') && newData.val() === null) || (auth != null && !data.exists() && newData.val() === auth.uid && (auth != null && auth.token.email_verified === true && root.child('staffInvites/' + $bid + '/' + $sid + '/email').val() === auth.token.email.toLowerCase() && root.child('staffInvites/' + $bid + '/' + $sid + '/expiresAt').val() > now && !root.child('staffAccounts/' + $bid + '/' + $sid).exists() && root.child('businessStatus/' + $bid).val() === 'approved') && !newData.parent().parent().parent().child('staffInvites/' + $bid + '/' + $sid).exists() && newData.parent().parent().parent().child('businesses/' + $bid + '/staff/' + $sid).exists())",
+          ".validate": "newData.isString() && newData.val().length <= 128"
+        }
+      }
+    },
+    "staffInvites": {
+      "$bid": {
+        ".read": "(auth != null && root.child('platformAdmins/' + auth.uid).val() === true) || (auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() === 'owner')",
+        "$sid": {
+          ".read": "auth != null && auth.token.email_verified === true && data.child('email').val() === auth.token.email.toLowerCase()",
+          ".write": "((auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() === 'owner') && (newData.val() === null || (!root.child('staffAccounts/' + $bid + '/' + $sid).exists() && newData.parent().parent().parent().child('businesses/' + $bid + '/staff/' + $sid).exists()))) || (newData.val() === null && auth != null && auth.token.email_verified === true && data.child('email').val() === auth.token.email.toLowerCase() && newData.parent().parent().parent().child('staffAccounts/' + $bid + '/' + $sid).val() === auth.uid)",
+          ".validate": "newData.hasChildren(['email', 'createdAt', 'expiresAt']) && newData.child('expiresAt').val() > now && newData.child('expiresAt').val() <= now + 691200000",
+          "email": {
+            ".validate": "newData.isString() && newData.val().length <= 254 && newData.val() === newData.val().toLowerCase() && newData.val().matches(/^[^@ ]+@[^@ ]+\\.[^@ ]+$/)"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "expiresAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "userBusinesses": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$bid": {
+          ".write": "(auth != null && root.child('platformAdmins/' + auth.uid).val() === true) || (newData.val() === null && auth != null && (auth.uid === $uid || (auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() === 'owner'))) || (auth != null && auth.token.email_verified === true && auth.uid === $uid && !data.exists() && newData.val() === 'owner' && newData.parent().parent().parent().child('businessMembers/' + $bid + '/' + $uid + '/role').val() === 'owner') || (auth != null && auth.token.email_verified === true && auth.uid === $uid && !data.exists() && newData.val() === 'staff' && newData.parent().parent().parent().child('businessMembers/' + $bid + '/' + $uid + '/role').val() === 'staff' && newData.parent().parent().parent().child('staffAccounts/' + $bid + '/' + newData.parent().parent().parent().child('businessMembers/' + $bid + '/' + $uid + '/staffId').val()).val() === auth.uid) || ((auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() === 'owner') && newData.val() === 'staff' && newData.parent().parent().parent().child('businessMembers/' + $bid + '/' + $uid + '/role').val() === 'staff')",
+          ".validate": "newData.val() === 'owner' || newData.val() === 'staff'"
+        }
+      }
+    },
+    "businesses": {
+      "$bid": {
+        "staff": {
+          ".read": "root.child('businessStatus/' + $bid).val() === 'approved' || (auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() !== null) || (auth != null && root.child('platformAdmins/' + auth.uid).val() === true)",
+          "$staffId": {
+            ".write": "(auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() === 'owner') && newData.exists()",
+            ".validate": "newData.hasChildren(['name', 'active', 'createdAt']) && (!data.exists() || newData.child('createdAt').val() === data.child('createdAt').val())",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60"
+            },
+            "title": {
+              ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 60"
+            },
+            "active": {
+              ".validate": "newData.isBoolean()"
+            },
+            "createdAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "settings": {
+          ".read": "root.child('businessStatus/' + $bid).val() === 'approved' || (auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() !== null) || (auth != null && root.child('platformAdmins/' + auth.uid).val() === true)",
+          ".write": "(auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() === 'owner')",
+          ".validate": "newData.hasChildren(['slotMinutes', 'maxAdvanceDays'])",
+          "slotMinutes": {
+            ".validate": "newData.val() === 15 || newData.val() === 30 || newData.val() === 60"
+          },
+          "maxAdvanceDays": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 180 && newData.val() % 1 === 0"
+          },
+          "cancelWindowHours": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 168 && newData.val() % 1 === 0"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "hours": {
+          ".read": "root.child('businessStatus/' + $bid).val() === 'approved' || (auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() !== null) || (auth != null && root.child('platformAdmins/' + auth.uid).val() === true)",
+          ".write": "(auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() === 'owner')",
+          "$wd": {
+            ".validate": "$wd.matches(/^[0-6]$/) && (newData.child('closed').val() === true ? (!newData.hasChild('open') && !newData.hasChild('close') && !newData.hasChild('breaks')) : (newData.hasChildren(['open', 'close']) && newData.child('open').val() < newData.child('close').val() && (!newData.child('breaks/b0').exists() || (newData.child('breaks/b0/from').val() >= newData.child('open').val() && newData.child('breaks/b0/to').val() <= newData.child('close').val())) && (!newData.child('breaks/b1').exists() || (newData.child('breaks/b1/from').val() >= newData.child('open').val() && newData.child('breaks/b1/to').val() <= newData.child('close').val())) && (!newData.child('breaks/b2').exists() || (newData.child('breaks/b2/from').val() >= newData.child('open').val() && newData.child('breaks/b2/to').val() <= newData.child('close').val())) && (!newData.child('breaks/b3').exists() || (newData.child('breaks/b3/from').val() >= newData.child('open').val() && newData.child('breaks/b3/to').val() <= newData.child('close').val()))))",
+            "closed": {
+              ".validate": "newData.val() === true"
+            },
+            "open": {
+              ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
+            },
+            "close": {
+              ".validate": "newData.isString() && newData.val().matches(/^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$/)"
+            },
+            "breaks": {
+              "$brk": {
+                ".validate": "$brk.matches(/^b[0-3]$/) && newData.hasChildren(['from', 'to']) && newData.child('from').val() < newData.child('to').val() && newData.child('from').val() >= newData.parent().parent().child('open').val() && newData.child('to').val() <= newData.parent().parent().child('close').val()",
+                "from": {
+                  ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
+                },
+                "to": {
+                  ".validate": "newData.isString() && newData.val().matches(/^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$/)"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              }
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "staffHours": {
+          ".read": "root.child('businessStatus/' + $bid).val() === 'approved' || (auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() !== null) || (auth != null && root.child('platformAdmins/' + auth.uid).val() === true)",
+          "$staffId": {
+            ".write": "((auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() === 'owner') || (auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() === 'staff' && root.child('businessMembers/' + $bid + '/' + auth.uid + '/staffId').val() === $staffId && root.child('businessMembers/' + $bid + '/' + auth.uid + '/canEditHours').val() === true)) && newData.parent().parent().child('staff').child($staffId).exists()",
+            "$wd": {
+              ".validate": "$wd.matches(/^[0-6]$/) && (newData.child('closed').val() === true ? (!newData.hasChild('open') && !newData.hasChild('close') && !newData.hasChild('breaks')) : (newData.hasChildren(['open', 'close']) && newData.child('open').val() < newData.child('close').val() && (!newData.child('breaks/b0').exists() || (newData.child('breaks/b0/from').val() >= newData.child('open').val() && newData.child('breaks/b0/to').val() <= newData.child('close').val())) && (!newData.child('breaks/b1').exists() || (newData.child('breaks/b1/from').val() >= newData.child('open').val() && newData.child('breaks/b1/to').val() <= newData.child('close').val())) && (!newData.child('breaks/b2').exists() || (newData.child('breaks/b2/from').val() >= newData.child('open').val() && newData.child('breaks/b2/to').val() <= newData.child('close').val())) && (!newData.child('breaks/b3').exists() || (newData.child('breaks/b3/from').val() >= newData.child('open').val() && newData.child('breaks/b3/to').val() <= newData.child('close').val()))))",
+              "closed": {
+                ".validate": "newData.val() === true"
+              },
+              "open": {
+                ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
+              },
+              "close": {
+                ".validate": "newData.isString() && newData.val().matches(/^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$/)"
+              },
+              "breaks": {
+                "$brk": {
+                  ".validate": "$brk.matches(/^b[0-3]$/) && newData.hasChildren(['from', 'to']) && newData.child('from').val() < newData.child('to').val() && newData.child('from').val() >= newData.parent().parent().child('open').val() && newData.child('to').val() <= newData.parent().parent().child('close').val()",
+                  "from": {
+                    ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
+                  },
+                  "to": {
+                    ".validate": "newData.isString() && newData.val().matches(/^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$/)"
+                  },
+                  "$other": {
+                    ".validate": false
+                  }
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "timeOff": {
+          ".read": "root.child('businessStatus/' + $bid).val() === 'approved' || (auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() !== null) || (auth != null && root.child('platformAdmins/' + auth.uid).val() === true)",
+          "$staffId": {
+            ".write": "((auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() === 'owner') || (auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() === 'staff' && root.child('businessMembers/' + $bid + '/' + auth.uid + '/staffId').val() === $staffId && root.child('businessMembers/' + $bid + '/' + auth.uid + '/canEditHours').val() === true)) && newData.parent().parent().child('staff').child($staffId).exists()",
+            "$date": {
+              "$blk": {
+                ".validate": "$date.matches(/^20[0-9]{2}(0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])$/) && $blk.matches(/^t[0-3]$/) && newData.hasChildren(['from', 'to']) && newData.child('from').val() < newData.child('to').val()",
+                "from": {
+                  ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
+                },
+                "to": {
+                  ".validate": "newData.isString() && newData.val().matches(/^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$/)"
+                },
+                "note": {
+                  ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 100"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              }
+            }
+          }
+        },
+        "services": {
+          ".read": "root.child('businessStatus/' + $bid).val() === 'approved' || (auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() !== null) || (auth != null && root.child('platformAdmins/' + auth.uid).val() === true)",
+          "$svcId": {
+            ".write": "(auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() === 'owner')",
+            ".validate": "newData.hasChildren(['name', 'price', 'durationMin', 'active', 'createdAt']) && (!data.exists() || newData.child('createdAt').val() === data.child('createdAt').val())",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
+            },
+            "description": {
+              ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 300"
+            },
+            "price": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+            },
+            "durationMin": {
+              ".validate": "newData.isNumber() && newData.val() >= 5 && newData.val() <= 480 && newData.val() % 5 === 0"
+            },
+            "active": {
+              ".validate": "newData.isBoolean()"
+            },
+            "staffIds": {
+              "$sid": {
+                ".validate": "newData.val() === true && newData.parent().parent().parent().parent().child('staff').child($sid).exists()"
+              }
+            },
+            "createdAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "updatedAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "profile": {
+          ".read": "root.child('businessStatus/' + $bid).val() === 'approved' || (auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() === 'owner') || (auth != null && root.child('platformAdmins/' + auth.uid).val() === true)",
+          ".write": "(auth != null && root.child('platformAdmins/' + auth.uid).val() === true) || (auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() === 'owner') || (auth != null && auth.token.email_verified === true && !data.exists() && newData.parent().parent().parent().child('businessStatus/' + $bid).val() === 'pending')",
+          ".validate": "newData.hasChildren(['name', 'slug', 'city', 'category', 'timezone', 'ownerUid', 'createdAt']) && newData.child('ownerUid').val() === (data.exists() ? data.child('ownerUid').val() : auth.uid) && (!data.exists() || newData.child('slug').val() === data.child('slug').val()) && (!data.exists() || newData.child('createdAt').val() === data.child('createdAt').val())",
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 80"
+          },
+          "slug": {
+            ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9][a-z0-9-]{2,39}$/)"
+          },
+          "description": {
+            ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 500"
+          },
+          "address": {
+            ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 200"
+          },
+          "city": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60"
+          },
+          "phone": {
+            ".validate": "newData.isString() && newData.val().matches(/^[0-9+() -]{7,20}$/)"
+          },
+          "category": {
+            ".validate": "newData.val() === 'berber' || newData.val() === 'kuafor' || newData.val() === 'guzellik-merkezi' || newData.val() === 'tirnak' || newData.val() === 'masaj' || newData.val() === 'diger'"
+          },
+          "timezone": {
+            ".validate": "newData.val() === 'Europe/Istanbul'"
+          },
+          "ownerUid": {
+            ".validate": "newData.isString()"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "directory": {
+      ".read": true,
+      "$bid": {
+        ".write": "(auth != null && root.child('platformAdmins/' + auth.uid).val() === true) || ((auth != null && root.child('businessMembers/' + $bid + '/' + auth.uid + '/role').val() === 'owner') && root.child('businessStatus/' + $bid).val() === 'approved')",
+        ".validate": "newData.hasChildren(['name', 'slug', 'city', 'category']) && newData.child('name').val() === newData.parent().parent().child('businesses/' + $bid + '/profile/name').val() && newData.child('slug').val() === newData.parent().parent().child('businesses/' + $bid + '/profile/slug').val() && newData.child('city').val() === newData.parent().parent().child('businesses/' + $bid + '/profile/city').val() && newData.child('category').val() === newData.parent().parent().child('businesses/' + $bid + '/profile/category').val()",
+        "name": {
+          ".validate": "newData.isString()"
+        },
+        "slug": {
+          ".validate": "newData.isString()"
+        },
+        "city": {
+          ".validate": "newData.isString()"
+        },
+        "category": {
+          ".validate": "newData.isString()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}

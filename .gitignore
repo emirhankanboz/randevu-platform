@@ -1,0 +1,31 @@
+# Local Firebase configuration (copy from the *.example files)
+public/firebase-config.js
+.firebaserc
+.firebase/
+
+# Secrets / environment
+.env
+.env.*
+*.pem
+*.key
+serviceAccount*.json
+
+# Logs
+*.log
+firebase-debug*.log*
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Emulator output
+firebase-debug.log
+ui-debug.log
+database-debug.log

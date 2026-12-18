@@ -1,0 +1,16 @@
+{
+  "name": "randevu-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Multi-business appointment platform (vanilla JS + Firebase free tier)",
+  "scripts": {
+    "test": "firebase emulators:exec --only database --project demo-randevu \"node --test --test-concurrency=1 \"tests/**/*.test.js\"\"",
+    "emulators": "firebase emulators:start --only auth,database,hosting --project demo-randevu",
+    "pretest": "node rules/build.js",
+    "build:rules": "node rules/build.js"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^3.0.4",
+    "firebase": "^10.14.1"
+  }
+}

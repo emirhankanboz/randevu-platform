@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Yakınınızdaki işletmeleri bulun, hizmet ve çalışan seçin, online randevu alın.">
+    <meta name="theme-color" content="#5b21d1">
+    <title>Randevu Platformu</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b21d1'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" href="#/"><span class="brand-mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg></span><span class="brand-text"><strong>Randevu</strong><small>Online randevu</small></span></a>
+            <nav class="nav" id="nav" aria-label="Ana menü"></nav>
+        </div>
+    </header>
+    <main id="app" aria-live="polite"><noscript><p class="alert error">Bu uygulama JavaScript gerektirir. Lütfen tarayıcınızda JavaScript'i etkinleştirin.</p></noscript></main>
+    <footer class="site-footer" id="site-footer" hidden></footer>
+
+    <script>
+    // Start-up guard: if the app has not drawn anything a few seconds after load, do not leave a blank page.
+    // 1) stale browser cache (old + new JS modules mixed up): refresh the loaded files once and reload;
+    // 2) otherwise say what is wrong (Firebase libraries blocked/offline, or the local emulators not running).
+    (function () {
+        var timer = setTimeout(check, 4000);
+        function drawn() { var n = document.getElementById('nav'), a = document.getElementById('app'); return (n && n.children.length > 0) || (a && a.querySelector(':scope > :not(noscript)')); }
+        function show(text) {
+            var a = document.getElementById('app'); if (!a) return;
+            var p = document.createElement('p'); p.className = 'alert error'; p.setAttribute('role', 'alert'); p.textContent = text; a.replaceChildren(p);
+        }
+        function check() {
+            if (drawn()) { try { sessionStorage.removeItem('bootRetry'); } catch (e) {} return; }
+            if (typeof firebase === 'undefined') return show('Firebase kütüphaneleri yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin.');
+            var tried = false; try { tried = sessionStorage.getItem('bootRetry'); } catch (e) {}
+            if (!tried) {
+                try { sessionStorage.setItem('bootRetry', '1'); } catch (e) {}
+                var urls = performance.getEntriesByType('resource').map(function (r) { return r.name; })
+                    .filter(function (u) { return u.indexOf(location.origin) === 0 && /\/(js|css)\//.test(u); });
+                urls.push(location.origin + '/js/main.js', location.href.split('#')[0]);
+                Promise.all(urls.map(function (u) { return fetch(u, { cache: 'reload' }).catch(function () {}); })).then(function () { location.reload(); });
+                return;
+            }
+            show('Sayfa yüklenemedi. Ctrl+F5 ile yenileyin. Sorun sürerse yerel Emulator\'ün çalıştığından emin olun (npm run emulators).');
+        }
+        window.addEventListener('error', function () { clearTimeout(timer); timer = setTimeout(check, 1000); });
+    })();
+    </script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
+    <script src="firebase-config.js"></script>
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>
