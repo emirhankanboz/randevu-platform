@@ -37,16 +37,39 @@ docs/SECURITY.md          Threat model, rule audit, abuse protection, free-plan 
 
 ## Getting started
 
-Requirements: Node.js 20.11+, Java 11+ (emulator), and `npm i -g firebase-tools`.
+Requirements: Node.js 20.11+, Java 11+ (needed by the emulators) and the Firebase CLI (`npm i -g firebase-tools`).
+
+**1. Install the dev dependencies**
 
 ```bash
 npm install
-npm test                  # builds the rules, starts the database emulator, runs every test
-npm run emulators         # auth + database + hosting at http://127.0.0.1:5000
+```
+
+**2. Create your local config file.** `public/firebase-config.js` is git-ignored; copy the example (placeholder values are enough for local use).
+
+```bash
+cp public/firebase-config.example.js public/firebase-config.js
+```
+
+On Windows PowerShell:
+
+```powershell
+Copy-Item public/firebase-config.example.js public/firebase-config.js
+```
+
+**3. Run the tests.** This builds the rules, starts the database emulator and runs every test.
+
+```bash
+npm test
+```
+
+**4. Start the local app.** Auth, database and hosting emulators run at http://127.0.0.1:5000 (stop them before running `npm test`; both use port 9000).
+
+```bash
+npm run emulators
 ```
 
 On `localhost` / `127.0.0.1` the app talks **only to the emulators** (project `demo-randevu`) and never to a live project, so you can try it safely.
-`public/firebase-config.js` is git-ignored; copy `public/firebase-config.example.js` to it (placeholder values are enough for local use).
 
 Local walkthrough (everything stays on your machine): open http://127.0.0.1:5000, register an account, verify the e-mail (the emulator prints the link, or open the Auth emulator REST endpoint), then in the emulator database add `platformAdmins/<your-uid>: true` to become platform admin, press **Takvimi hazırla** once, and approve a business application.
 
