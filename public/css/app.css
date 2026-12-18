@@ -445,3 +445,10 @@ details.fold.appt-row > summary .date-block { grid-row: 1 / span 2; }
 }
 .appt-row.is-completed .appt-when { color: var(--muted); }
 @media (max-width: 899px) { .panel { gap: .6rem; } .panel-main > .panel-title + * { margin-top: 0; } }
+
+/* 404 page (no inline styles: the Content-Security-Policy forbids them) */
+.not-found { text-align: center; padding-top: 15vh; }
+.not-found-code { font-size: 3rem; margin: 0; font-weight: 700; }
+
+/* the hidden attribute must always win (e.g. forms that use display:flex helpers) */
+[hidden] { display: none !important; }

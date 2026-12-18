@@ -14,7 +14,7 @@
 // the state AFTER the write (used to relate the paths of one atomic update).
 
 module.exports = function booking(h) {
-    const { isAdmin, isOwnerOf, isStaffOf, statusOf, verified, DATE, TIME_KEY, MAX_CELLS } = h;
+    const { isAdmin, isOwnerOf, isStaffOf, statusOf, verified, DATE, TIME_KEY, MAX_CELLS, line } = h;
     const cells = Array.from({ length: MAX_CELLS }, (_, i) => i);
 
     // ---- expressions evaluated at appointments/$bid/$sid/$aid ----
@@ -109,6 +109,10 @@ module.exports = function booking(h) {
     // The customer's mirror (customerAppointments/{uid}/{aid}) must change in the SAME update as the appointment (post-write state).
     // Otherwise a stale mirror could make an active appointment look "over" and let its anti-spam hold be taken over (phase 11).
     const MIRROR = R(`'customerAppointments/' + ${dd('customerUid')} + '/' + $aid`);
+    // Keep these constants in sync with public/js/privacy.js (a unit test compares them).
+    const ANON = { uid: 'deleted-customer', name: 'Silinen müşteri', phone: '0000000' };
+    // an anonymised appointment has no mirror and no hold any more (erased with the account): the business may still close it
+    const erased = `${dd('customerUid')} === '${ANON.uid}'`;
 
     // closing: every lock of the appointment must be released together with a cancellation
     const closing = `(${nd('status')} === 'cancelled' || (${nd('status')} === 'completed' && ${bizActor}))` +
@@ -116,9 +120,16 @@ module.exports = function booking(h) {
         ` && (${nd('status')} !== 'cancelled' || (${nd('cancelledBy')} === (auth.uid === ${dd('customerUid')} ? 'customer' : 'business')` +
         ' && ' + cells.map(k => `(${dd('cellCount')} <= ${k} || ${oldLock(k)}.val() !== $aid)`).join(' && ') + '))' +
         // the mirror shows the new status in the same update
-        ` && ${MIRROR}.child('status').val() === ${nd('status')}` +
+        ` && (${erased} || ${MIRROR}.child('status').val() === ${nd('status')})` +
         // closing an appointment gives its anti-spam hold back, in the same update
         ` && ${R(`'customerHolds/' + ${dd('customerUid')} + '/' + $bid + '/' + ${dd('holdKey')}`)}.val() !== $aid`;
+
+    // Right to erasure (phase 11): a customer may anonymise THEIR OWN appointment once it is closed (cancelled/completed) or has started.
+    // Only the personal fields change (name, phone, link to the account); the business keeps a consistent record (time, service, price).
+    const anonymize = [`${nd('customerUid')} === '${ANON.uid}'`, `${nd('customerName')} === '${ANON.name}'`, `${nd('customerPhone')} === '${ANON.phone}'`,
+        ...same(IMMUTABLE.filter((f) => !['customerUid', 'customerName', 'customerPhone'].includes(f))), ...same(WHEN), ...sameCells, ...same(['status']),
+        `${nd('cancelledBy')} === ${dd('cancelledBy')}`].join(' && ');
+    const eraser = `(auth != null && ${dd('customerUid')} === auth.uid && (${dd('status')} !== 'booked' || ${OLD_START_MS} <= now) && ${anonymize})`;
 
     // rescheduling: same customer/service/staff/price, a NEW valid time, new cells locked, old cells released
     const resched = `${nd('status')} === 'booked' && !newData.child('cancelledBy').exists()` +
@@ -137,12 +148,13 @@ module.exports = function booking(h) {
         '.read': "auth != null && data.child('customerUid').val() === auth.uid",
         // create: the (verified) customer. update: owner/staff of this business, or the customer inside the cancel window.
         '.write': `(!data.exists() && newData.exists() && ${verified})` +
-            ` || (data.exists() && newData.exists() && ${dd('status')} === 'booked' && (${bizActor} || ${customerActor}))`,
+            ` || (data.exists() && newData.exists() && ${dd('status')} === 'booked' && (${bizActor} || ${customerActor}))` +
+            ` || (data.exists() && newData.exists() && ${eraser})`,
         '.validate': "newData.hasChildren(['customerUid', 'customerName', 'customerPhone', 'serviceId', 'serviceName', 'staffName', 'businessName', " +
             "'price', 'durationMin', 'date', 'start', 'endKey', 'cellCount', 'cells', 'status', 'code', 'createdAt', 'holdKey'])" +
-            ` && (data.exists() ? ((${closing}) || (${resched})) : (${createChecks.join(' && ')}))`,
+            ` && (data.exists() ? ((${closing}) || (${resched}) || (${eraser})) : (${createChecks.join(' && ')}))`,
         customerUid: { '.validate': 'newData.isString() && newData.val().length <= 128' },
-        customerName: { '.validate': 'newData.isString() && newData.val().length >= 1 && newData.val().length <= 60' },
+        customerName: { '.validate': line(1, 60) },
         customerPhone: { '.validate': 'newData.isString() && newData.val().matches(/^[0-9+() -]{7,20}$/)' },
         serviceId: { '.validate': 'newData.isString() && newData.val().length <= 40' },
         serviceName: { '.validate': 'newData.isString() && newData.val().length >= 1 && newData.val().length <= 80' },
@@ -204,7 +216,10 @@ module.exports = function booking(h) {
             '.read': 'auth != null && auth.uid === $uid',
             '$aid': {
                 '.write': `(!data.exists() && newData.exists() && ${verified} && auth.uid === $uid)` +
-                    ` || (data.exists() && newData.exists() && (auth != null && auth.uid === $uid || ${isOwnerOf("data.child('bid').val()")} || ${isStaffOf("data.child('bid').val()", "data.child('staffId').val()")}))`,
+                    ` || (data.exists() && newData.exists() && (auth != null && auth.uid === $uid || ${isOwnerOf("data.child('bid').val()")} || ${isStaffOf("data.child('bid').val()", "data.child('staffId').val()")}))` +
+                    // erasure: the customer removes the mirror of an appointment that is finished (closed, or already started)
+                    ` || (data.exists() && !newData.exists() && auth != null && auth.uid === $uid && (data.child('status').val() !== 'booked'` +
+                    ` || root.child('calendar/' + data.child('date').val() + '/day').val() * 86400000 - 10800000 + root.child('grid/' + data.child('start').val() + '/min').val() * 60000 < now))`,
                 '.validate': "newData.hasChildren(['bid', 'staffId', 'holdKey', 'businessName', 'serviceName', 'staffName', 'date', 'start', 'status', 'code', 'price', 'durationMin', 'createdAt'])" +
                     ` && ${AP}.child('customerUid').val() === $uid` +
                     MIRROR_FIELDS.map(f => ` && newData.child('${f}').val() === ${AP}.child('${f}').val()`).join('') +

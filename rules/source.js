@@ -37,6 +37,15 @@ const inviteFor = (bid, sid) => `(${verified}` +
     ` && !root.child('staffAccounts/' + ${bid} + '/' + ${sid}).exists()` +
     ` && ${statusOf(bid)} === 'approved')`;
 const str = (min, max) => `newData.isString() && newData.val().length >= ${min} && newData.val().length <= ${max}`;
+// Free text shown to other people. Markup, link-like text and control characters are refused (the UI uses textContent, so this is defence in depth).
+// NOTE: the rules engine only handles ASCII in character classes reliably (non-ASCII ranges are mis-parsed), so invisible Unicode
+// (zero-width / right-to-left marks) cannot be matched here; see docs/SECURITY.md. Control characters are written as literal characters on purpose.
+const CH = (n) => String.fromCharCode(n);
+const NOT_LINE = '^[^<>' + CH(0) + '-' + CH(31) + CH(127) + ']*$';                                   // single line: no control characters at all
+const NOT_TEXT = '^[^<>' + CH(0) + '-' + CH(8) + CH(11) + CH(12) + CH(14) + '-' + CH(31) + CH(127) + ']*$';   // multi-line: tab, LF and CR allowed
+const noLink = "!newData.val().contains('://')";
+const line = (min, max) => str(min, max) + ` && newData.val().matches(/${NOT_LINE}/) && ${noLink}`;
+const text = (min, max) => str(min, max) + ` && newData.val().matches(/${NOT_TEXT}/) && ${noLink}`;
 
 // Opening hours of one weekday: either { closed: true } or { open, close, breaks?: { b0..b3: { from, to } } }
 const dayShape = () => ({
@@ -68,7 +77,7 @@ module.exports = (keys) => ({
     '.read': false,
     '.write': false,
 
-    ...require('./booking')({ isAdmin, isOwnerOf, isStaffOf, statusOf, verified, DATE, TIME_KEY, MAX_CELLS: 16 }),
+    ...require('./booking')({ isAdmin, isOwnerOf, isStaffOf, statusOf, verified, DATE, TIME_KEY, MAX_CELLS: 16, line }),
 
     // ---------- platform administrators (added by hand in the Firebase console) ----------
     platformAdmins: {
@@ -81,7 +90,7 @@ module.exports = (keys) => ({
             '.read': 'auth != null && auth.uid === $uid',
             '.write': 'auth != null && auth.uid === $uid',
             '.validate': "newData.hasChildren(['displayName', 'createdAt'])",
-            displayName: { '.validate': str(1, 60) },
+            displayName: { '.validate': line(1, 60) },
             phone: { '.validate': `newData.isString() && newData.val().matches(${PHONE})` },
             createdAt: { '.validate': 'newData.isNumber()' },
             '$other': { '.validate': false }
@@ -217,8 +226,8 @@ module.exports = (keys) => ({
                     '.write': `${isOwnerOf('$bid')} && newData.exists() && (data.exists() || $staffId.matches(/${keys.staffKeys}/))`,
                     '.validate': "newData.hasChildren(['name', 'active', 'createdAt'])" +
                         " && (!data.exists() || newData.child('createdAt').val() === data.child('createdAt').val())",
-                    name: { '.validate': str(1, 60) },
-                    title: { '.validate': str(0, 60) },
+                    name: { '.validate': line(1, 60) },
+                    title: { '.validate': line(0, 60) },
                     active: { '.validate': 'newData.isBoolean()' },
                     createdAt: { '.validate': 'newData.isNumber()' },
                     '$other': { '.validate': false }
@@ -260,7 +269,7 @@ module.exports = (keys) => ({
                                 " && newData.hasChildren(['from', 'to']) && newData.child('from').val() < newData.child('to').val()",
                             from: { '.validate': `newData.isString() && newData.val().matches(${TIME})` },
                             to: { '.validate': `newData.isString() && newData.val().matches(${TIME_END})` },
-                            note: { '.validate': str(0, 100) },
+                            note: { '.validate': line(0, 100) },
                             '$other': { '.validate': false }
                         }
                     }
@@ -273,8 +282,8 @@ module.exports = (keys) => ({
                     '.write': `${isOwnerOf('$bid')} && (data.exists() || $svcId.matches(/${keys.serviceKeys}/))`,
                     '.validate': "newData.hasChildren(['name', 'price', 'durationMin', 'active', 'createdAt'])" +
                         " && (!data.exists() || newData.child('createdAt').val() === data.child('createdAt').val())",
-                    name: { '.validate': str(1, 80) },
-                    description: { '.validate': str(0, 300) },
+                    name: { '.validate': line(1, 80) },
+                    description: { '.validate': text(0, 300) },
                     price: { '.validate': 'newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000' },
                     durationMin: { '.validate': 'newData.isNumber() && newData.val() >= 5 && newData.val() <= 480 && newData.val() % 5 === 0' },
                     active: { '.validate': 'newData.isBoolean()' },
@@ -289,17 +298,20 @@ module.exports = (keys) => ({
             },
             profile: {
                 '.read': `${statusOf('$bid')} === 'approved' || ${isOwnerOf('$bid')} || ${isAdmin}`,
-                '.write': `${isAdmin} || ${isOwnerOf('$bid')}` +
+                // Once a business is approved (or suspended) its public identity (name, address, phone, category ...) is frozen for the owner:
+                // only the platform admin may change it. This is the re-review rule: a malicious owner cannot swap an approved business for
+                // different content afterwards. (The owner can edit while the application is still pending.)
+                '.write': `${isAdmin} || (${isOwnerOf('$bid')} && ${statusOf('$bid')} === 'pending')` +
                     ` || (${verified} && !data.exists() && ${post(3, "'businessStatus/' + $bid")}.val() === 'pending')`,
                 '.validate': "newData.hasChildren(['name', 'slug', 'city', 'category', 'timezone', 'ownerUid', 'createdAt'])" +
                     ' && newData.child(\'ownerUid\').val() === (data.exists() ? data.child(\'ownerUid\').val() : auth.uid)' +
                     ' && (!data.exists() || newData.child(\'slug\').val() === data.child(\'slug\').val())' +
                     ' && (!data.exists() || newData.child(\'createdAt\').val() === data.child(\'createdAt\').val())',
-                name: { '.validate': str(2, 80) },
+                name: { '.validate': line(2, 80) },
                 slug: { '.validate': 'newData.isString() && newData.val().matches(/^[a-z0-9][a-z0-9-]{2,39}$/)' },
-                description: { '.validate': str(0, 500) },
-                address: { '.validate': str(0, 200) },
-                city: { '.validate': str(1, 60) },
+                description: { '.validate': text(0, 500) },
+                address: { '.validate': line(0, 200) },
+                city: { '.validate': line(1, 60) },
                 phone: { '.validate': `newData.isString() && newData.val().matches(${PHONE})` },
                 category: { '.validate': CATEGORIES.map(c => `newData.val() === '${c}'`).join(' || ') },
                 timezone: { '.validate': "newData.val() === 'Europe/Istanbul'" }, // the booking rules assume UTC+3

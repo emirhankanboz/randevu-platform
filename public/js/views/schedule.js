@@ -2,6 +2,7 @@ import { db, ts } from '../firebase.js';
 import { el, mount, alertBox, toast } from '../ui.js';
 import { availability, nowIn, addDays, toMin, DEFAULT_SETTINGS, DEFAULT_TIMEZONE } from '../availability.js';
 import { keyOf, labelOf } from '../reference.js';
+import { ANON } from '../privacy.js';
 
 // Cancel / reschedule helpers shared by "Randevularım" (customer) and the business appointments tab.
 // Every change is ONE multi-path update: the appointment, the customer's mirror and the time-cell locks
@@ -23,10 +24,10 @@ export function cancelUpdates({ bid, sid, aid, rec, by }) {
         [`appointments/${bid}/${sid}/${aid}/status`]: 'cancelled',
         [`appointments/${bid}/${sid}/${aid}/cancelledBy`]: by,
         [`appointments/${bid}/${sid}/${aid}/updatedAt`]: ts(),
-        [`customerAppointments/${rec.customerUid}/${aid}/status`]: 'cancelled'
+        ...(rec.customerUid === ANON.uid ? {} : { [`customerAppointments/${rec.customerUid}/${aid}/status`]: 'cancelled' })   // erased customers have no mirror
     };
     for (const c of Object.values(rec.cells || {})) u[`slotLocks/${bid}/${sid}/${rec.date}/${c}`] = null;   // free every cell
-    if (rec.holdKey) u[`customerHolds/${rec.customerUid}/${bid}/${rec.holdKey}`] = null;                     // give the anti-spam hold back
+    if (rec.holdKey && rec.customerUid !== ANON.uid) u[`customerHolds/${rec.customerUid}/${bid}/${rec.holdKey}`] = null;                     // give the anti-spam hold back
     return u;
 }
 

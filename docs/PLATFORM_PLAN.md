@@ -1,6 +1,6 @@
 # Çok İşletmeli Randevu Platformu – Teknik Geliştirme Planı
 
-Durum: **Uygulandı** (Aşama 0–12 tamamlandı; testler yalnızca yerel Emulator'de çalışır, bu depo hiçbir canlı Firebase projesine bağlanmaz).
+Durum: **Uygulandı** (Aşama 0–13 tamamlandı; testler yalnızca yerel Emulator'de çalışır, bu depo hiçbir canlı Firebase projesine bağlanmaz).
 Teknoloji: Vanilla HTML/CSS/JS, Firebase Auth, Realtime Database (RTDB), Hosting. Yeni teknoloji eklenmez (tek istisna: yalnızca test için geliştirme bağımlılıkları, bkz. §7).
 
 ## 0. Verilmesi gereken iki karar
@@ -253,3 +253,13 @@ Ayrıntı ve kalan riskler: [SECURITY.md](SECURITY.md) §7.
 - **Katalog sınırları:** işletme başına en çok **30 çalışan** (kalıcı, çalışanlar silinmez) ve **50 hizmet** (silinen hizmetin kimliği yeniden kullanılır). Kurallar çocuk sayamadığı için *yeni* kayıtlar sabit bir anahtar kümesini kullanır (`s1..s30`, `v1..v50`). Sayılar tek yerde: `public/js/limits.js` (`rules/build.js` bunu içe aktarır; değiştirince `node rules/build.js` ve testler). Eski `push()` kimlikli kayıtlar çalışmaya devam eder (düzenleme, gizleme, hizmet silme); yalnızca yeni kayıt açma sınırlıdır. Sahip ekranı sıradaki boş kimliği seçer ve sınır dolunca ekleme formunu gizleyip açıklama gösterir.
 - **Ayna tutarlılığı:** erteleme ve kapatma (iptal/tamamlama), müşteri aynasını (`customerAppointments`: tarih, saat, durum) **aynı güncellemede** randevuyla birlikte değiştirmek zorundadır; böylece bayat ayna ile "bitmiş" görünen aktif randevunun yuvasını devralıp 3'ten fazla aktif randevu almak mümkün değildir.
 - **Testler:** `tests/rules/phase11-*.test.js` (saldırı + regresyon) ve `tests/unit/limits.test.js`. `phase9-hardening` yetki matrisinde üç satır bilinçli olarak sıkılaştırıldı (yönetici artık `slugs`, `userBusinesses`, `staffAccounts` yazamaz).
+
+### Aşama 13 – güvenlik denetimi (2. tur)
+Ayrıntı ve kalan riskler: [SECURITY.md](SECURITY.md) §8–§12. Yalnızca yerel Emulator ve yerel tarayıcıda doğrulandı; canlı Firebase'e dokunulmadı.
+- **CSP ve tarayıcı başlıkları:** `firebase.json` her sayfaya katı bir Content-Security-Policy (satır içi betik/stil yok, `unsafe-eval` yok, yalnızca `www.gstatic.com`/`apis.google.com` betikleri, Firebase uç noktalarına bağlantı, `frame-ancestors 'none'`) ile `Permissions-Policy`, COOP/CORP ve HSTS ekler. Açılış koruması `public/boot-guard.js` dosyasına taşındı, `el()` satır içi stili CSSOM ile yazar. Gerçek tarayıcıda tüm roller ve sayfalar CSP ihlali olmadan çalıştı; enjekte edilen betik/olay/eval/yabancı kaynak denemeleri engellendi. SRI uygulanmadı (CDN dosyalarının gerçek özeti gerekir; bkz. SECURITY.md §9).
+- **Serbest metin denetimi:** ad, adres, açıklama, hizmet/çalışan adı, izin notu ve randevudaki müşteri adı kurallarda `<`, `>`, denetim karakterleri ve `://` içeremez (`line()`/`text()`); istemci aynı kuralı `public/js/text.js` ile Türkçe mesajla uygular.
+- **Onaylı profil dondurma:** `businesses/{id}/profile` yalnızca *beklemedeki* işletmede sahibi, sonrasında yalnızca platform yöneticisi tarafından değiştirilebilir (onaylı içeriği sonradan değiştirip kandırma riski). Uygulamada profil düzenleme ekranı olmadığından akış değişmedi; yönetici düzenleme ekranı yapılmadı.
+- **Müşteri verisi silme/dışa aktarma (KVKK/GDPR tarzı):** "Hesabım" sayfasında JSON indirme ve şifre ile doğrulanan hesap silme. Yaklaşan randevular önce iptal edilir; tüm randevular **anonimleştirilir** (ad "Silinen müşteri", telefon "0000000", hesap bağı `deleted-customer`), müşterinin kendi kopyaları ve hesabı silinir. İşletme geçmişi (saat, hizmet, fiyat) bozulmaz. Hukuki kararlar (saklama süresi, aydınlatma metni, VERBİS vb.) işletmeciye aittir; garanti verilmez.
+- **Bağımlılıklar:** yayına giden sitede npm bağımlılığı yok. Geliştirme aracındaki `undici` ve `@grpc/grpc-js` önerileri, majör sürüm yükseltmeden `overrides` ile yamalı sürümlere sabitlendi (`npm audit` = 0).
+- **App Check:** yalnızca analiz ve açma planı yazıldı (SECURITY.md §10); açılmadı.
+- **Testler:** `phase11-input-hygiene`, `phase11-erasure`, `tests/unit/{csp,text,privacy,dependencies}.test.js`; `phase9-hardening` matrisinde "onaylı işletmeyi yeniden adlandırma" satırı bilinçli olarak yalnızca yöneticiye daraltıldı.

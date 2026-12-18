@@ -40,6 +40,6 @@ test('raw error text (codes, messages) is never put on screen from catch blocks 
 test('danger (red) styling is only used for removing things', () => {
     const red = [];
     for (const [f, s] of Object.entries(src)) for (const m of s.matchAll(/class: '(?:[^']*\s)?(?:btn danger|btn-text-danger)[^']*'[^)]*?text: '([^']+)'/g)) red.push(m[1]);
-    const allowed = /^(Sil|Kaldır|İptal et|Randevuyu iptal et|Hesabı ayır|Reddet|Evet, iptal et)$/;
+    const allowed = /^(Sil|Kaldır|İptal et|Randevuyu iptal et|Hesabı ayır|Reddet|Evet, iptal et|Hesabımı ve kişisel verilerimi sil…?)$/;
     assert.deepEqual(red.filter((t) => !allowed.test(t)), []);
 });

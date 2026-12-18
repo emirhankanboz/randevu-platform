@@ -3,16 +3,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-const html = fs.readFileSync(new URL('../../public/index.html', import.meta.url), 'utf8');
+const page = fs.readFileSync(new URL('../../public/index.html', import.meta.url), 'utf8');
+const html = fs.readFileSync(new URL('../../public/boot-guard.js', import.meta.url), 'utf8');   // the guard lives in an external script (no inline script under the CSP)
 const hosting = JSON.parse(fs.readFileSync(new URL('../../firebase.json', import.meta.url), 'utf8')).hosting;
 
-test('index.html has a start-up guard that heals stale caches once and otherwise explains the problem', () => {
+test('the start-up guard (public/boot-guard.js) that heals stale caches once and otherwise explains the problem', () => {
     assert.match(html, /Start-up guard/);
     assert.match(html, /cache: 'reload'/);                       // refreshes stale modules
     assert.match(html, /bootRetry/);                              // ...but only once (no reload loop)
     assert.match(html, /Firebase kütüphaneleri yüklenemedi/);     // CDN blocked / offline
     assert.match(html, /npm run emulators/);                      // emulators not running
-    assert.ok(html.indexOf('Start-up guard') < html.indexOf('js/main.js'), 'guard must come before the app module');
+    assert.ok(page.indexOf('src="boot-guard.js"') !== -1 && page.indexOf('src="boot-guard.js"') < page.indexOf('js/main.js'), 'guard script must come before the app module');
 });
 
 test('hosting revalidates html/js/css so a deploy never serves a mix of old and new modules', () => {

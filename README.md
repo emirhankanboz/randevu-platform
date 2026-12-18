@@ -11,7 +11,8 @@ Built as a portfolio project with one hard requirement: **strict tenant isolatio
 - **Staff** – accept an invitation, land directly on their own calendar (today first), see only their own appointments, edit their own hours when the owner allows it.
 - **Platform admin** – approve, reject, suspend and re-publish businesses; prepare the reference calendar.
 - **Safe concurrency** – double booking is impossible: every booking, cancellation and reschedule is a single atomic multi-path update guarded by create-only slot locks.
-- **Abuse limits** – at most 3 active bookings per customer and business, 3 business applications per owner, optional Firebase App Check.
+- **Abuse limits** – at most 3 active bookings per customer and business, 3 business applications per owner, 30 staff / 50 services per business, optional Firebase App Check (off by default).
+- **Privacy and hardening** – strict Content-Security-Policy and browser security headers, free-text inputs vetted by the database rules, approved business profiles frozen for their owner, and customers can download or erase their own data (appointments are anonymised, not deleted). See [docs/SECURITY.md](docs/SECURITY.md); this is a technical measure, not legal advice.
 
 ## Stack (all free tier)
 
@@ -25,12 +26,13 @@ Built as a portfolio project with one hard requirement: **strict tenant isolatio
 public/                   Static site (Firebase Hosting)
   index.html, 404.html    App shell and 404 page
   css/app.css             Design system
-  js/                     firebase, session, router, ui, availability, holds, throttle, appcheck, views/*
+  js/                     firebase, session, router, ui, availability, holds, throttle, appcheck, text, privacy, erasure, limits, views/*
+  boot-guard.js           Start-up guard (external file so the CSP needs no inline script)
   firebase-config.example.js
 rules/                    Readable source of the security rules (source.js, booking.js) + build.js
 database.rules.json       Generated rules (committed; `npm run build:rules`)
 tests/rules/              Behaviour tests of the rules, run on the emulator
-tests/unit/               Unit tests (availability, booking wizard, my-appointments helpers, navigation, onboarding, weekly hours, UI copy rules, throttling, holds, App Check bootstrap, repo hygiene)
+tests/unit/               Unit tests (availability, booking wizard, my-appointments helpers, navigation, onboarding, weekly hours, UI copy rules, throttling, holds, App Check bootstrap, CSP/headers, input hygiene, data erasure, dependency pins, repo hygiene)
 docs/PLATFORM_PLAN.md     Architecture, data model, roadmap
 docs/SECURITY.md          Threat model, rule audit, abuse protection, free-plan limits
 ```

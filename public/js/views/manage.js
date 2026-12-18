@@ -6,6 +6,7 @@ import { hoursTab } from './hours.js';
 import { appointmentsTab } from './appointments.js';
 import { icon } from '../icons.js';
 import { LIMITS, LIMIT_TEXT, nextFreeId } from '../limits.js';
+import { textIssue } from '../text.js';
 
 const TAB_ICON = { appointments: 'calendar', staff: 'users', services: 'scissors', settings: 'settings', hours: 'clock' };
 
@@ -93,6 +94,7 @@ async function staffTab(root, bid) {
         e.preventDefault();
         const f = e.target, name = f.elements.name.value.trim(), title = f.elements.title.value.trim();
         if (!name) return mount(msg, alertBox('error', 'Çalışan adı gerekli.'));
+        { const bad = textIssue(name, 'Çalışan adı') || textIssue(title, 'Unvan'); if (bad) return mount(msg, alertBox('error', bad)); }
         const rec = { name, active: true, createdAt: ts() };
         if (title) rec.title = title;
         try { await addRecord(`businesses/${bid}/staff`, 'staff', rec); toast('Çalışan eklendi'); reload(); } catch (err) { fail(err); }
@@ -122,6 +124,7 @@ function staffRow(bid, id, s, reload, pairing) {
         e.preventDefault();
         const name = e.target.elements.name.value.trim(), title = e.target.elements.title.value.trim();
         if (!name) return toast('Çalışan adı gerekli');
+        { const bad = textIssue(name, 'Çalışan adı') || textIssue(title, 'Unvan'); if (bad) return toast(bad); }
         try { await db.ref(`businesses/${bid}/staff/${id}`).update({ name, title: title || null }); reload(); } catch (err) { fail(err); }
     } },
         field('Ad soyad', 'name', { type: 'text', maxlength: 60, required: true, value: s.name }),
@@ -153,6 +156,7 @@ async function servicesTab(root, bid) {
             const name = f.elements.name.value.trim(), description = f.elements.description.value.trim();
             const price = num(f.elements.price.value), durationMin = num(f.elements.durationMin.value);
             if (!name) return mount(msg, alertBox('error', 'Hizmet adı gerekli.'));
+            { const bad = textIssue(name, 'Hizmet adı') || textIssue(description, 'Açıklama', { multiline: true }); if (bad) return mount(msg, alertBox('error', bad)); }
             if (!(price >= 0 && price <= 100000)) return mount(msg, alertBox('error', 'Fiyat 0 ile 100.000 arasında olmalı.'));
             if (!(Number.isInteger(durationMin) && durationMin >= 5 && durationMin <= 480 && durationMin % 5 === 0)) return mount(msg, alertBox('error', 'Süre 5 ile 480 dakika arasında ve 5\'in katı olmalı.'));
             const staffIds = {};

@@ -6,6 +6,7 @@ import { availability, nowIn, addDays, toMin, DEFAULT_SETTINGS, DEFAULT_TIMEZONE
 import { takePreselectedService, wizardSteps, progressLabel, previousStep, nextStep, dayOptions, firstOpenDay, phoneChoice, applyChange } from '../wizard.js';
 import { keyOf, labelOf } from '../reference.js';
 import { icon } from '../icons.js';
+import { textIssue } from '../text.js';
 
 const STEP_ICON = { service: 'scissors', staff: 'users', time: 'calendar', confirm: 'check' };
 
@@ -183,6 +184,7 @@ export async function bookView(app, { slug }) {
                 e.preventDefault();
                 const name = sel.name.trim(), phone = sel.phone.trim();
                 if (!name || name.length > 60) return mount(msg, alertBox('error', 'Lütfen adınızı girin.'));
+                { const bad = textIssue(name, 'Ad'); if (bad) return mount(msg, alertBox('error', bad)); }
                 if (!/^[0-9+() -]{7,20}$/.test(phone)) return mount(msg, alertBox('error', 'Geçerli bir telefon numarası girin.'));
                 btn.disabled = true; mount(msg);
                 const sid = pickStaff();

@@ -6,6 +6,7 @@ export function el(tag, props = {}, ...children) {
         if (k === 'class') node.className = v;
         else if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2), v);
         else if (k === 'text') node.textContent = v;
+        else if (k === 'style') node.style.cssText = v;      // CSSOM, not an inline style attribute: works under `style-src 'self'`
         else node.setAttribute(k, v === true ? '' : v);
     }
     for (const c of children.flat()) if (c !== null && c !== undefined && c !== false) node.append(c);

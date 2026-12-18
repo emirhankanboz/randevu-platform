@@ -2,6 +2,7 @@ import { db, ts } from '../firebase.js';
 import { session, refreshSession } from '../session.js';
 import { el, mount, field, alertBox, slugify, CATEGORIES } from '../ui.js';
 import { go } from '../router.js';
+import { textIssue } from '../text.js';
 
 export function businessRegisterView(app) {
     if (!session.user.emailVerified) {
@@ -25,6 +26,9 @@ export function businessRegisterView(app) {
         if (!/^[a-z0-9][a-z0-9-]{2,39}$/.test(slug)) return mount(msg, alertBox('error', 'Sayfa adresi 3-40 karakter; küçük harf, rakam ve tire içermeli.'));
         if (v('phone') && !/^[0-9+() -]{7,20}$/.test(v('phone'))) return mount(msg, alertBox('error', 'Geçerli bir telefon numarası girin.'));
         if (!v('city')) return mount(msg, alertBox('error', 'Şehir gerekli.'));
+        for (const [n, label, multi] of [['name', 'İşletme adı'], ['city', 'Şehir'], ['address', 'Adres'], ['description', 'Açıklama', true]]) {
+            const bad = textIssue(v(n), label, { multiline: !!multi }); if (bad) return mount(msg, alertBox('error', bad));
+        }
         btn.disabled = true; mount(msg);
         try {
             if ((await db.ref('slugs/' + slug).get()).exists()) { btn.disabled = false; return mount(msg, alertBox('error', 'Bu sayfa adresi kullanımda. Başka bir tane deneyin.')); }

@@ -5,6 +5,7 @@ import { labelOf } from '../reference.js';
 import { formatCode } from './book.js';
 import { cancelUpdates, openReschedulePanel, openCancelConfirm, commitClosing } from './schedule.js';
 import { todaySummary } from '../myAppts.js';
+import { ANON, isAnonymised } from '../privacy.js';
 
 const money = (n) => new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', maximumFractionDigits: 2 }).format(n);
 const STATUS = { booked: ['Onaylandı', 'booked'], cancelled: ['İptal edildi', 'cancelled'], completed: ['Tamamlandı', 'completed'] };
@@ -121,8 +122,8 @@ export async function appointmentsTab(root, bid, opts = {}) {
         const u = status === 'cancelled' ? cancelUpdates({ bid, sid: a.sid, aid: a.id, rec: a, by: 'business' }) : {
             [`appointments/${bid}/${a.sid}/${a.id}/status`]: status,
             [`appointments/${bid}/${a.sid}/${a.id}/updatedAt`]: ts(),
-            [`customerAppointments/${a.customerUid}/${a.id}/status`]: status,
-            ...(a.holdKey ? { [`customerHolds/${a.customerUid}/${bid}/${a.holdKey}`]: null } : {})
+            ...(a.customerUid === ANON.uid ? {} : { [`customerAppointments/${a.customerUid}/${a.id}/status`]: status }),   // erased customers have no mirror
+            ...(a.holdKey && a.customerUid !== ANON.uid ? { [`customerHolds/${a.customerUid}/${bid}/${a.holdKey}`]: null } : {})
         };
         try { await commitClosing(u); toast(status === 'cancelled' ? 'Randevu iptal edildi' : 'Randevu tamamlandı'); redraw(); return true; }
         catch (e) { console.error(e); toast('İşlem tamamlanamadı. Lütfen tekrar deneyin.'); return false; }
@@ -132,7 +133,8 @@ export async function appointmentsTab(root, bid, opts = {}) {
         return el('div', { class: 'card stack appt st-' + a.status },
             el('div', { class: 'row between' }, el('strong', { text: `${labelOf(a.start)} – ${labelOf(a.endKey)}` }),
                 el('span', { class: 'chip st-' + a.status, text: STATUS[a.status][0] + (a.status === 'cancelled' && a.cancelledBy === 'customer' ? ' (müşteri)' : '') + (a.rescheduleCount ? ` · ${a.rescheduleCount}× ertelendi` : '') })),
-            el('div', {}, el('strong', { text: a.customerName }), ' · ', el('a', { href: 'tel:' + a.customerPhone.replace(/[^0-9+]/g, ''), text: a.customerPhone })),
+            isAnonymised(a) ? el('div', {}, el('strong', { text: a.customerName }), el('span', { class: 'muted', text: ' · kişisel bilgiler silindi' }))
+                : el('div', {}, el('strong', { text: a.customerName }), ' · ', el('a', { href: 'tel:' + a.customerPhone.replace(/[^0-9+]/g, ''), text: a.customerPhone })),
             el('div', { text: `${a.serviceName} · ${staff[a.sid]?.name || ''} · ${money(a.price)}` }),
             el('div', { class: 'muted', text: 'Kod: ' + formatCode(a.code) }),
             a.status === 'booked' ? el('div', { class: 'row appt-actions' },

@@ -1,4 +1,5 @@
 import { db } from '../firebase.js';
+import { textIssue } from '../text.js';
 import { el, mount, field, alertBox, toast } from '../ui.js';
 import { availability, nowIn, addDays, DEFAULT_SETTINGS, DEFAULT_TIMEZONE } from '../availability.js';
 import { DAYS, defaultWeek, validateDay, applyToOpenDays, summarize } from '../weekHours.js';
@@ -174,6 +175,7 @@ export async function hoursTab(root, bid, opts = {}) {
                 if (!d || d < today) return mount(omsg, alertBox('error', 'Geçerli bir gelecek tarih seçin.'));
                 const b = allDay.checked ? { from: '00:00', to: '24:00' } : { from: from.value, to: to.value };
                 if (!(b.from < b.to)) return mount(omsg, alertBox('error', 'Bitiş saati başlangıçtan sonra olmalı.'));
+                { const bad = textIssue(note.value, 'Not'); if (bad) return mount(omsg, alertBox('error', bad)); }
                 if (note.value.trim()) b.note = note.value.trim();
                 const used = Object.keys(((timeOff || {})[sid] || {})[d] || {});
                 const key = ['t0', 't1', 't2', 't3'].find(k => !used.includes(k));
